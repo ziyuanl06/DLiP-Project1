@@ -11,7 +11,7 @@ dependencies:
   - matplotlib
   - tensorboard
   - ipykernel
+  - scikit-learn=1.3.2
+  - pytorch
   - pip:
       - chess==1.10.0
-      - scikit-learn==1.3.2
-      - torch
