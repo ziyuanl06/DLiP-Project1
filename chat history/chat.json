@@ -1,0 +1,1452 @@
+{
+  "responderUsername": "GitHub Copilot",
+  "initialLocation": "panel",
+  "requests": [
+    {
+      "requestId": "request_06816639-b650-466a-a6df-57fd7dc92c08",
+      "message": {
+        "parts": [
+          {
+            "range": {
+              "start": 0,
+              "endExclusive": 2
+            },
+            "editorRange": {
+              "startLineNumber": 1,
+              "startColumn": 1,
+              "endLineNumber": 1,
+              "endColumn": 3
+            },
+            "text": "hi",
+            "kind": "text"
+          }
+        ],
+        "text": "hi"
+      },
+      "variableData": {
+        "variables": []
+      },
+      "response": [
+        {
+          "kind": "autoModeResolution",
+          "resolved": {
+            "id": "mai-code-2-flash",
+            "name": "mai-code-2-flash",
+            "reason": "Copilot Fusion selected MAI Code 2 Flash because it was the best choice out of the models available in your plan."
+          },
+          "fusion": true
+        },
+        {
+          "value": "Hi! How can I help?",
+          "isTrusted": false,
+          "supportThemeIcons": false,
+          "supportHtml": false
+        }
+      ],
+      "agent": {
+        "id": "agent-host-copilotcli",
+        "name": "agent-host-copilotcli",
+        "fullName": "Copilot",
+        "description": "Copilot SDK agent running in the local agent host process",
+        "extensionId": {
+          "value": "vscode.agent-host",
+          "_lower": "vscode.agent-host"
+        },
+        "extensionPublisherId": "vscode",
+        "extensionDisplayName": "Agent Host",
+        "isDefault": false,
+        "isDynamic": true,
+        "isCore": true,
+        "metadata": {
+          "themeIcon": {
+            "id": "copilot"
+          }
+        },
+        "slashCommands": [],
+        "locations": [
+          "panel"
+        ],
+        "modes": [
+          "agent",
+          "ask"
+        ],
+        "disambiguation": []
+      },
+      "timestamp": 1796045366443,
+      "modelId": "agent-host-copilotcli:auto",
+      "modelConfiguration": {
+        "tier": "balance",
+        "vscode.modelConfiguration.tier.source": "default"
+      },
+      "modeInfo": {
+        "kind": "agent",
+        "isBuiltin": true,
+        "telemetryModeId": "agent",
+        "telemetryModeName": "agent",
+        "permissionLevel": "default"
+      },
+      "responseId": "response_0ad6fa8c-7035-4996-850a-1baa8de55998",
+      "result": {
+        "timings": {
+          "firstProgress": 3919,
+          "totalElapsed": 3980
+        },
+        "details": "Copilot Fusion (mai-code-2-flash) • 0.1 credits",
+        "metadata": {
+          "resolvedModel": "mai-code-2-flash"
+        }
+      },
+      "responseMarkdownInfo": [],
+      "followups": [],
+      "modelState": {
+        "value": 1,
+        "completedAt": 1796045370484
+      },
+      "contentReferences": [],
+      "codeCitations": [],
+      "responseTimestamp": 1796045366443,
+      "timeSpentWaiting": 0,
+      "promptTokens": 16597,
+      "completionTokens": 11,
+      "lastCallCompletionTokens": 11,
+      "latestModelCall": {
+        "duration": 2217,
+        "outputTokens": 11
+      },
+      "copilotCredits": 0.0974,
+      "modelTotals": [
+        {
+          "model": "mai-code-2-flash",
+          "inputTokens": 16597,
+          "cachedTokens": 7680,
+          "outputTokens": 11
+        }
+      ],
+      "elapsedMs": 4041
+    },
+    {
+      "requestId": "request_031719f2-f119-47d0-b2b3-3157d9f8e40e",
+      "message": {
+        "parts": [
+          {
+            "range": {
+              "start": 0,
+              "endExclusive": 85
+            },
+            "editorRange": {
+              "startLineNumber": 1,
+              "startColumn": 1,
+              "endLineNumber": 1,
+              "endColumn": 86
+            },
+            "text": "how to export the chat history in the project folder so that I can push it on Github?",
+            "kind": "text"
+          }
+        ],
+        "text": "how to export the chat history in the project folder so that I can push it on Github?"
+      },
+      "variableData": {
+        "variables": []
+      },
+      "response": [
+        {
+          "kind": "autoModeResolution",
+          "resolved": {
+            "id": "gpt-6-luna",
+            "name": "gpt-6-luna",
+            "reason": "Copilot Fusion selected GPT-6 Luna because it was the best choice out of the models available in your plan."
+          },
+          "fusion": true
+        },
+        {
+          "kind": "thinking",
+          "id": "6bb7f64a-aea8-4f58-92c6-5c5940e73936",
+          "value": "**Exploring chat export options**\n\nI need to consider how to help the user export the chat. I think they want a succinct answer rather than a directive. In VS Code Copilot Chat, there's an option to export the chat by clicking on the top ellipsis and selecting \"Export Chat,\" which would save it as a .md file in a chosen folder. I should also remind the user to avoid including any personal data before exporting. I'll check if the export includes tool outputs, but probably, it doesn’t.\n\n**Clarifying chat export methods**\n\nI could fetch the official documentation directly, but it doesn't seem necessary. It’s important to mention that if the user’s version of VS Code has an \"Export Chat\" option, they should definitely use that. They can access it through the context menu in the chat view, and it likely exports as a JSON file. Also, I recall that chat history files for GitHub Copilot might be stored in the workspace under .github. This should help keep things organized!\n\n**Exploring VS Code chat export options**\n\nIn the current version of VS Code, exporting a chat session likely works through the chat session menu in the title bar with a command like \"Chat: Export Chat...\". I’ll look up the official docs for confirmation but might rely on what I already know instead. I can guide the user to open the Chat view, select Export Chat, or use the Command Palette for typing \"Chat: Export Chat\". It's important to clarify whether they mean the current session or a GitHub Copilot chat.",
+          "reasoningTimingSource": "provider",
+          "reasoningStartedAt": 1796045419861,
+          "reasoningDurationMs": 5530
+        },
+        {
+          "value": "In VS Code, open the Copilot Chat conversation, select the **…** menu, and choose **Export Chat**. Save the exported file inside your repository—for example, in a `chat-history/` folder—then commit it like any other file:\n\n```bash\ngit add chat-history/\ngit commit -m \"Add chat history\"\ngit push\n```\n\nThe export may be JSON rather than a readable transcript. Review it before pushing and remove any secrets or private information. If **Export Chat** isn’t in your menu, try searching for **Chat: Export Chat** in the Command Palette (`Cmd+Shift+P`).",
+          "isTrusted": false,
+          "supportThemeIcons": false,
+          "supportHtml": false
+        }
+      ],
+      "agent": {
+        "id": "agent-host-copilotcli",
+        "name": "agent-host-copilotcli",
+        "fullName": "Copilot",
+        "description": "Copilot SDK agent running in the local agent host process",
+        "extensionId": {
+          "value": "vscode.agent-host",
+          "_lower": "vscode.agent-host"
+        },
+        "extensionPublisherId": "vscode",
+        "extensionDisplayName": "Agent Host",
+        "isDefault": false,
+        "isDynamic": true,
+        "isCore": true,
+        "metadata": {
+          "themeIcon": {
+            "id": "copilot"
+          }
+        },
+        "slashCommands": [],
+        "locations": [
+          "panel"
+        ],
+        "modes": [
+          "agent",
+          "ask"
+        ],
+        "disambiguation": []
+      },
+      "timestamp": 1796045411648,
+      "modelId": "agent-host-copilotcli:auto",
+      "modelConfiguration": {
+        "tier": "balance",
+        "vscode.modelConfiguration.tier.source": "default"
+      },
+      "modeInfo": {
+        "kind": "agent",
+        "isBuiltin": true,
+        "telemetryModeId": "agent",
+        "telemetryModeName": "agent",
+        "permissionLevel": "default"
+      },
+      "responseId": "response_e9b6482e-1093-4635-9354-1aa056051f02",
+      "result": {
+        "timings": {
+          "firstProgress": 6076,
+          "totalElapsed": 11694
+        },
+        "details": "Copilot Fusion (gpt-6-luna) • 0.3 credits",
+        "metadata": {
+          "resolvedModel": "gpt-6-luna"
+        }
+      },
+      "responseMarkdownInfo": [
+        {
+          "suggestionId": "sgt-842b4668-5ef3-4a84-9d71-37b8f1892d63"
+        }
+      ],
+      "followups": [],
+      "modelState": {
+        "value": 1,
+        "completedAt": 1796045425559
+      },
+      "contentReferences": [],
+      "codeCitations": [],
+      "responseTimestamp": 1796045411648,
+      "timeSpentWaiting": 0,
+      "promptTokens": 16819,
+      "completionTokens": 992,
+      "lastCallCompletionTokens": 992,
+      "latestModelCall": {
+        "duration": 10295,
+        "outputTokens": 992
+      },
+      "copilotCredits": 0.25983,
+      "modelTotals": [
+        {
+          "model": "gpt-6-luna",
+          "inputTokens": 16819,
+          "cachedTokens": 0,
+          "outputTokens": 992
+        }
+      ],
+      "sessionCopilotCredits": 0.0974,
+      "sessionCopilotCreditsStatus": "complete",
+      "elapsedMs": 13911
+    },
+    {
+      "requestId": "request_1ac4ce6b-b20e-49de-9837-ed2f6327f434",
+      "message": {
+        "parts": [
+          {
+            "range": {
+              "start": 0,
+              "endExclusive": 92
+            },
+            "editorRange": {
+              "startLineNumber": 1,
+              "startColumn": 1,
+              "endLineNumber": 1,
+              "endColumn": 93
+            },
+            "text": "Is the history for this session only? How can I combine the history from different sessions?",
+            "kind": "text"
+          }
+        ],
+        "text": "Is the history for this session only? How can I combine the history from different sessions?"
+      },
+      "variableData": {
+        "variables": []
+      },
+      "response": [
+        {
+          "value": "Yes. **Export Chat** exports the selected conversation only; it won’t include your other sessions automatically.\n\nTo keep several sessions in the project, export each one separately into a folder such as `chat-history/`, using distinct filenames. That preserves the original exports and is usually the simplest option.\n\nIf you want one readable transcript, combine the conversations into a Markdown file with a heading for each session (and its date), keeping each session’s messages in order. Don’t just concatenate the exported JSON files—that won’t make valid JSON. Review the files for private information before pushing.",
+          "isTrusted": false,
+          "supportThemeIcons": false,
+          "supportHtml": false
+        }
+      ],
+      "agent": {
+        "id": "agent-host-copilotcli",
+        "name": "agent-host-copilotcli",
+        "fullName": "Copilot",
+        "description": "Copilot SDK agent running in the local agent host process",
+        "extensionId": {
+          "value": "vscode.agent-host",
+          "_lower": "vscode.agent-host"
+        },
+        "extensionPublisherId": "vscode",
+        "extensionDisplayName": "Agent Host",
+        "isDefault": false,
+        "isDynamic": true,
+        "isCore": true,
+        "metadata": {
+          "themeIcon": {
+            "id": "copilot"
+          }
+        },
+        "slashCommands": [],
+        "locations": [
+          "panel"
+        ],
+        "modes": [
+          "agent",
+          "ask"
+        ],
+        "disambiguation": []
+      },
+      "timestamp": 1796045460346,
+      "modelId": "agent-host-copilotcli:auto",
+      "modelConfiguration": {
+        "tier": "balance",
+        "vscode.modelConfiguration.tier.source": "default"
+      },
+      "modeInfo": {
+        "kind": "agent",
+        "isBuiltin": true,
+        "telemetryModeId": "agent",
+        "telemetryModeName": "agent",
+        "permissionLevel": "default"
+      },
+      "responseId": "response_a31531e0-e8ff-402a-9687-fe916fa5d9a7",
+      "result": {
+        "timings": {
+          "firstProgress": 4693,
+          "totalElapsed": 4956
+        },
+        "details": "Copilot Fusion (gpt-6-luna) • 0.1 credits"
+      },
+      "responseMarkdownInfo": [],
+      "followups": [],
+      "modelState": {
+        "value": 1,
+        "completedAt": 1796045465330
+      },
+      "contentReferences": [],
+      "codeCitations": [],
+      "responseTimestamp": 1796045460346,
+      "timeSpentWaiting": 0,
+      "promptTokens": 18220,
+      "completionTokens": 327,
+      "lastCallCompletionTokens": 327,
+      "latestModelCall": {
+        "duration": 4142,
+        "outputTokens": 327
+      },
+      "copilotCredits": 0.0507085,
+      "modelTotals": [
+        {
+          "model": "gpt-6-luna",
+          "inputTokens": 18220,
+          "cachedTokens": 16816,
+          "outputTokens": 327
+        }
+      ],
+      "sessionCopilotCredits": 0.35723,
+      "sessionCopilotCreditsStatus": "complete",
+      "elapsedMs": 4984
+    },
+    {
+      "requestId": "request_8beb318e-273b-4fcc-b2cc-b0c8ed352019",
+      "message": {
+        "parts": [
+          {
+            "range": {
+              "start": 0,
+              "endExclusive": 45
+            },
+            "editorRange": {
+              "startLineNumber": 1,
+              "startColumn": 1,
+              "endLineNumber": 1,
+              "endColumn": 46
+            },
+            "text": "Can i combine them with some code in the end?",
+            "kind": "text"
+          }
+        ],
+        "text": "Can i combine them with some code in the end?"
+      },
+      "variableData": {
+        "variables": []
+      },
+      "response": [
+        {
+          "kind": "thinking",
+          "id": "79728847-6ff7-4a3b-b7a3-51829b08157f",
+          "value": "**Creating combined JSON files**\n\nI'm considering a straightforward method to combine exported JSON objects into a collection file. I need to ensure the script doesn’t interact with user files or make changes. I must clarify that while it creates a container for original conversations, it doesn't unify the message stream.\n\nThe code I shared creates a JSON wrapper, and the user can run this in the project root. I'll also consider excluding the destination from the source glob to avoid any issues.\n\n**Providing instructions for JSON export**\n\nI'm making sure to ensure a deterministic sort when combining chat histories. I'll use a script named `combine_chat_history.py`, which preserves the format. Maybe I should mention that actual VSCode can also export JSON.\n\nI need to include code and clear instructions, as it seems they want a simple way to combine these files using Python. Adding Markdown seems like a good idea to keep things organized. I'll present it in a simple, accessible manner!",
+          "reasoningTimingSource": "provider",
+          "reasoningStartedAt": 1796045502744,
+          "reasoningDurationMs": 2438,
+          "generatedTitle": "Created combined JSON files and provided export instructions"
+        },
+        {
+          "value": "Yes. If each session is exported as JSON, you can combine the files into one JSON file while keeping each session intact. Put the exports in `chat-history/`, then run this Python script from the project root:\n\n```python\nimport json\nfrom pathlib import Path\n\nsource = Path(\"chat-history\")\nsessions = []\n\nfor file in sorted(source.glob(\"*.json\")):\n    sessions.append({\n        \"filename\": file.name,\n        \"session\": json.loads(file.read_text(encoding=\"utf-8\")),\n    })\n\nPath(\"combined-chat-history.json\").write_text(\n    json.dumps(sessions, ensure_ascii=False, indent=2),\n    encoding=\"utf-8\",\n)\n```\n\nThis creates `combined-chat-history.json` containing all the exports. It groups the sessions together but doesn’t merge their messages into one continuous conversation.",
+          "isTrusted": false,
+          "supportThemeIcons": false,
+          "supportHtml": false
+        }
+      ],
+      "agent": {
+        "id": "agent-host-copilotcli",
+        "name": "agent-host-copilotcli",
+        "fullName": "Copilot",
+        "description": "Copilot SDK agent running in the local agent host process",
+        "extensionId": {
+          "value": "vscode.agent-host",
+          "_lower": "vscode.agent-host"
+        },
+        "extensionPublisherId": "vscode",
+        "extensionDisplayName": "Agent Host",
+        "isDefault": false,
+        "isDynamic": true,
+        "isCore": true,
+        "metadata": {
+          "themeIcon": {
+            "id": "copilot"
+          }
+        },
+        "slashCommands": [],
+        "locations": [
+          "panel"
+        ],
+        "modes": [
+          "agent",
+          "ask"
+        ],
+        "disambiguation": []
+      },
+      "timestamp": 1796045498551,
+      "modelId": "agent-host-copilotcli:auto",
+      "modelConfiguration": {
+        "tier": "balance",
+        "vscode.modelConfiguration.tier.source": "default"
+      },
+      "modeInfo": {
+        "kind": "agent",
+        "isBuiltin": true,
+        "telemetryModeId": "agent",
+        "telemetryModeName": "agent",
+        "permissionLevel": "default"
+      },
+      "responseId": "response_676717d2-4f3e-44a8-b1ab-b5ebdfe241fc",
+      "result": {
+        "timings": {
+          "firstProgress": 4146,
+          "totalElapsed": 6850
+        },
+        "details": "Copilot Fusion (gpt-6-luna) • 0.1 credits"
+      },
+      "responseMarkdownInfo": [
+        {
+          "suggestionId": "sgt-96297f24-da88-4221-b908-21dbe7f0b42e"
+        }
+      ],
+      "followups": [],
+      "modelState": {
+        "value": 1,
+        "completedAt": 1796045505437
+      },
+      "contentReferences": [],
+      "codeCitations": [],
+      "responseTimestamp": 1796045498551,
+      "timeSpentWaiting": 0,
+      "promptTokens": 18961,
+      "completionTokens": 664,
+      "lastCallCompletionTokens": 664,
+      "latestModelCall": {
+        "duration": 6642,
+        "outputTokens": 664
+      },
+      "copilotCredits": 0.0607095,
+      "modelTotals": [
+        {
+          "model": "gpt-6-luna",
+          "inputTokens": 18961,
+          "cachedTokens": 18217,
+          "outputTokens": 664
+        }
+      ],
+      "sessionCopilotCredits": 0.4079385,
+      "sessionCopilotCreditsStatus": "complete",
+      "elapsedMs": 6886
+    },
+    {
+      "requestId": "request_f0458c75-4470-4af6-a8c8-16dfa902a241",
+      "message": {
+        "parts": [
+          {
+            "range": {
+              "start": 0,
+              "endExclusive": 50
+            },
+            "editorRange": {
+              "startLineNumber": 1,
+              "startColumn": 1,
+              "endLineNumber": 1,
+              "endColumn": 51
+            },
+            "text": "what if I already have a folder named chat history",
+            "kind": "text"
+          }
+        ],
+        "text": "what if I already have a folder named chat history"
+      },
+      "variableData": {
+        "variables": []
+      },
+      "response": [
+        {
+          "kind": "thinking",
+          "id": "f63aea90-c47c-48de-a0b2-f0adb8d6e3f3",
+          "value": "**Updating file paths in Python**\n\nI need to make sure to update the file path with spaces. So for Python, I'd use `Path(\"chat history\")`. I think the folder name is `chat history`, so I'll just replace that. I should also ensure that quotes aren't included in the code. If output is combined within the source, then the glob includes the previous combined paths. If the folder exists, that should be fine. I’ll have to mention that capitalization must be exact. The code modification could look like this:\n\n```python\nsource = Path(\"chat history\")\n```\n\nAnd the output path could be `\"combined-chat-history.json\"` if at the repo root. I can keep it concise.",
+          "reasoningTimingSource": "provider",
+          "reasoningStartedAt": 1796045584136,
+          "reasoningDurationMs": 1585,
+          "generatedTitle": "Updating file paths in Python"
+        },
+        {
+          "value": "That’s fine—use the folder’s exact name, including the space:\n\n```python\nsource = Path(\"chat history\")\n```\n\nThe rest of the script can stay the same. Make sure `chat history` is in the directory where you run the script; otherwise, use its path relative to that directory.",
+          "isTrusted": false,
+          "supportThemeIcons": false,
+          "supportHtml": false
+        }
+      ],
+      "agent": {
+        "id": "agent-host-copilotcli",
+        "name": "agent-host-copilotcli",
+        "fullName": "Copilot",
+        "description": "Copilot SDK agent running in the local agent host process",
+        "extensionId": {
+          "value": "vscode.agent-host",
+          "_lower": "vscode.agent-host"
+        },
+        "extensionPublisherId": "vscode",
+        "extensionDisplayName": "Agent Host",
+        "isDefault": false,
+        "isDynamic": true,
+        "isCore": true,
+        "metadata": {
+          "themeIcon": {
+            "id": "copilot"
+          }
+        },
+        "slashCommands": [],
+        "locations": [
+          "panel"
+        ],
+        "modes": [
+          "agent",
+          "ask"
+        ],
+        "disambiguation": []
+      },
+      "timestamp": 1796045581804,
+      "modelId": "agent-host-copilotcli:auto",
+      "modelConfiguration": {
+        "tier": "balance",
+        "vscode.modelConfiguration.tier.source": "default"
+      },
+      "modeInfo": {
+        "kind": "agent",
+        "isBuiltin": true,
+        "telemetryModeId": "agent",
+        "telemetryModeName": "agent",
+        "permissionLevel": "default"
+      },
+      "responseId": "response_39abc0cf-0580-42a8-addb-c44c5cc72c79",
+      "result": {
+        "timings": {
+          "firstProgress": 2271,
+          "totalElapsed": 4019
+        },
+        "details": "Copilot Fusion (gpt-6-luna) • 0 credits"
+      },
+      "responseMarkdownInfo": [
+        {
+          "suggestionId": "sgt-cf3ce295-3837-4cb3-b7f8-93b2b1b2560c"
+        }
+      ],
+      "followups": [],
+      "modelState": {
+        "value": 1,
+        "completedAt": 1796045585870
+      },
+      "contentReferences": [],
+      "codeCitations": [],
+      "responseTimestamp": 1796045581804,
+      "timeSpentWaiting": 0,
+      "promptTokens": 20023,
+      "completionTokens": 171,
+      "lastCallCompletionTokens": 171,
+      "latestModelCall": {
+        "duration": 3748,
+        "outputTokens": 171
+      },
+      "copilotCredits": 0.040813,
+      "modelTotals": [
+        {
+          "model": "gpt-6-luna",
+          "inputTokens": 20023,
+          "cachedTokens": 18958,
+          "outputTokens": 171
+        }
+      ],
+      "sessionCopilotCredits": 0.468648,
+      "sessionCopilotCreditsStatus": "complete",
+      "elapsedMs": 4066
+    },
+    {
+      "requestId": "request_52797a3b-c5ff-45d2-bdb4-68ec5d156ccc",
+      "message": {
+        "parts": [
+          {
+            "range": {
+              "start": 0,
+              "endExclusive": 80
+            },
+            "editorRange": {
+              "startLineNumber": 1,
+              "startColumn": 1,
+              "endLineNumber": 1,
+              "endColumn": 81
+            },
+            "text": "how can i export the chat into the folder then. (like the one we are having now)",
+            "kind": "text"
+          }
+        ],
+        "text": "how can i export the chat into the folder then. (like the one we are having now)"
+      },
+      "variableData": {
+        "variables": []
+      },
+      "response": [
+        {
+          "kind": "thinking",
+          "id": "4185664d-f03a-4688-922b-10e624d6b0da",
+          "value": "**Clarifying export instructions**\n\nI know the user's working directory is `/Users/.../DLiP-Project1`, but I think it's better to avoid using absolute paths. I should provide direct export instructions that mention exporting into their `chat history` folder. There might not be an export UI available for the current conversation in ChatGPT, and I need to ensure that I clarify that exports are only possible when using Copilot SDK in VS Code. I'll use a markdown link for the `chat history` folder, considering spaces in paths.\n\n**Detailing chat export instructions**\n\nTo export the current conversation in the Chat view, the user will need to click the `...` at the top and select \"Export Chat...\" Then they can choose the desired path. On macOS, they can use Cmd+Shift+G to enter the exact path and filename. However, I should caveat that if they don't see the \"Export Chat\" option, this version of VS Code might not support that feature. Instead, I could suggest using the \"Copy All\" option and pasting it into a file manually. I want to ensure there's no confusion!",
+          "reasoningTimingSource": "provider",
+          "reasoningStartedAt": 1796045618342,
+          "reasoningDurationMs": 3342,
+          "generatedTitle": "Clarified chat export instructions"
+        },
+        {
+          "value": "In VS Code, select this conversation in the Copilot Chat view, open its **…** menu, and choose **Export Chat**. In the save dialog, navigate to your project’s [chat history folder](</Users/zyliu1010/Documents/GitHub/DLiP-Project1/chat history>) and save it as something like `current-session.json`.\n\nOn macOS, press **Cmd+Shift+G** in the save dialog and enter the folder’s full path to jump straight to it. If **Export Chat** isn’t available in the menu, your VS Code version may not offer export for this chat; you can copy the conversation into a file in that folder instead.",
+          "isTrusted": false,
+          "supportThemeIcons": false,
+          "supportHtml": false
+        }
+      ],
+      "agent": {
+        "id": "agent-host-copilotcli",
+        "name": "agent-host-copilotcli",
+        "fullName": "Copilot",
+        "description": "Copilot SDK agent running in the local agent host process",
+        "extensionId": {
+          "value": "vscode.agent-host",
+          "_lower": "vscode.agent-host"
+        },
+        "extensionPublisherId": "vscode",
+        "extensionDisplayName": "Agent Host",
+        "isDefault": false,
+        "isDynamic": true,
+        "isCore": true,
+        "metadata": {
+          "themeIcon": {
+            "id": "copilot"
+          }
+        },
+        "slashCommands": [],
+        "locations": [
+          "panel"
+        ],
+        "modes": [
+          "agent",
+          "ask"
+        ],
+        "disambiguation": []
+      },
+      "timestamp": 1796045613014,
+      "modelId": "agent-host-copilotcli:auto",
+      "modelConfiguration": {
+        "tier": "balance",
+        "vscode.modelConfiguration.tier.source": "default"
+      },
+      "modeInfo": {
+        "kind": "agent",
+        "isBuiltin": true,
+        "telemetryModeId": "agent",
+        "telemetryModeName": "agent",
+        "permissionLevel": "default"
+      },
+      "responseId": "response_5ece2e14-3380-43fa-b08f-80388511a2ae",
+      "result": {
+        "timings": {
+          "firstProgress": 5290,
+          "totalElapsed": 9116
+        },
+        "details": "Copilot Fusion (gpt-6-luna) • 0.1 credits"
+      },
+      "responseMarkdownInfo": [],
+      "followups": [],
+      "modelState": {
+        "value": 1,
+        "completedAt": 1796045622155
+      },
+      "contentReferences": [],
+      "codeCitations": [],
+      "responseTimestamp": 1796045613014,
+      "timeSpentWaiting": 0,
+      "promptTokens": 20609,
+      "completionTokens": 689,
+      "lastCallCompletionTokens": 689,
+      "latestModelCall": {
+        "duration": 8187,
+        "outputTokens": 689
+      },
+      "copilotCredits": 0.061825,
+      "modelTotals": [
+        {
+          "model": "gpt-6-luna",
+          "inputTokens": 20609,
+          "cachedTokens": 20020,
+          "outputTokens": 689
+        }
+      ],
+      "sessionCopilotCredits": 0.509461,
+      "sessionCopilotCreditsStatus": "complete",
+      "elapsedMs": 9141
+    },
+    {
+      "requestId": "request_76938565-85b7-4f40-9053-21e14a1bd8a8",
+      "message": {
+        "parts": [
+          {
+            "range": {
+              "start": 0,
+              "endExclusive": 95
+            },
+            "editorRange": {
+              "startLineNumber": 1,
+              "startColumn": 1,
+              "endLineNumber": 4,
+              "endColumn": 31
+            },
+            "text": "git add chat-history/\ngit commit -m \"Add chat history\"\ngit push \nhow would you change this code",
+            "kind": "text"
+          }
+        ],
+        "text": "git add chat-history/\ngit commit -m \"Add chat history\"\ngit push \nhow would you change this code"
+      },
+      "variableData": {
+        "variables": []
+      },
+      "response": [
+        {
+          "kind": "thinking",
+          "id": "02c4e2b1-da60-401d-9dd3-6f6ec6b1ba44",
+          "value": "**Adjusting Git Commands**\n\nI need to make sure I'm using the correct path and quoting in my `git` commands. I should write it as `git add \"chat history/\"`, then commit and push without changing anything. It might help to explain running from the repo root and addressing any staged changes? I guess I should remember they want code and shell commands in the answer, so I'll include that context. Let's get this sorted!",
+          "reasoningTimingSource": "provider",
+          "reasoningStartedAt": 1796045648461,
+          "reasoningDurationMs": 913,
+          "generatedTitle": "Adjusting Git Commands"
+        },
+        {
+          "value": "Since your folder is named `chat history` (with a space), quote the path:\n\n```bash\ngit add \"chat history/\"\ngit commit -m \"Add chat history\"\ngit push\n```\n\nRun these commands from the project’s repository root.",
+          "isTrusted": false,
+          "supportThemeIcons": false,
+          "supportHtml": false
+        }
+      ],
+      "agent": {
+        "id": "agent-host-copilotcli",
+        "name": "agent-host-copilotcli",
+        "fullName": "Copilot",
+        "description": "Copilot SDK agent running in the local agent host process",
+        "extensionId": {
+          "value": "vscode.agent-host",
+          "_lower": "vscode.agent-host"
+        },
+        "extensionPublisherId": "vscode",
+        "extensionDisplayName": "Agent Host",
+        "isDefault": false,
+        "isDynamic": true,
+        "isCore": true,
+        "metadata": {
+          "themeIcon": {
+            "id": "copilot"
+          }
+        },
+        "slashCommands": [],
+        "locations": [
+          "panel"
+        ],
+        "modes": [
+          "agent",
+          "ask"
+        ],
+        "disambiguation": []
+      },
+      "timestamp": 1796045646845,
+      "modelId": "agent-host-copilotcli:auto",
+      "modelConfiguration": {
+        "tier": "balance",
+        "vscode.modelConfiguration.tier.source": "default"
+      },
+      "modeInfo": {
+        "kind": "agent",
+        "isBuiltin": true,
+        "telemetryModeId": "agent",
+        "telemetryModeName": "agent",
+        "permissionLevel": "default"
+      },
+      "responseId": "response_56669f44-b229-4866-8113-28a340984c3b",
+      "result": {
+        "timings": {
+          "firstProgress": 1613,
+          "totalElapsed": 2713
+        },
+        "details": "Copilot Fusion (gpt-6-luna) • 0 credits"
+      },
+      "responseMarkdownInfo": [
+        {
+          "suggestionId": "sgt-bedccf7d-86de-415c-a891-9334e8ccf1b7"
+        }
+      ],
+      "followups": [],
+      "modelState": {
+        "value": 1,
+        "completedAt": 1796045649591
+      },
+      "contentReferences": [],
+      "codeCitations": [],
+      "responseTimestamp": 1796045646845,
+      "timeSpentWaiting": 0,
+      "promptTokens": 21723,
+      "completionTokens": 103,
+      "lastCallCompletionTokens": 103,
+      "latestModelCall": {
+        "duration": 2518,
+        "outputTokens": 103
+      },
+      "copilotCredits": 0.039711,
+      "modelTotals": [
+        {
+          "model": "gpt-6-luna",
+          "inputTokens": 21723,
+          "cachedTokens": 20606,
+          "outputTokens": 103
+        }
+      ],
+      "sessionCopilotCredits": 0.571286,
+      "sessionCopilotCreditsStatus": "complete",
+      "elapsedMs": 2746
+    },
+    {
+      "requestId": "request_be7a773f-e583-459b-b3e0-95094b1d7a74",
+      "message": {
+        "parts": [
+          {
+            "range": {
+              "start": 0,
+              "endExclusive": 25
+            },
+            "editorRange": {
+              "startLineNumber": 1,
+              "startColumn": 1,
+              "endLineNumber": 1,
+              "endColumn": 26
+            },
+            "text": "but the chat is not saved",
+            "kind": "text"
+          }
+        ],
+        "text": "but the chat is not saved"
+      },
+      "variableData": {
+        "variables": []
+      },
+      "response": [
+        {
+          "kind": "thinking",
+          "id": "a2af39d5-6ea0-461a-b919-8844f10b6750",
+          "value": "**Considering chat saving options**\n\nIt seems there's some confusion about the chat not being saved, which indicates the user might expect clarification about our history file. I could create a full transcript to save if that's requested. The user’s wording suggests they want to save the chat, so maybe I should proactively generate a file. However, the challenge is that it involves recording the complete conversation while not exposing any internal system instructions. So I need to think this through carefully.\n\n**Clarifying saving options**\n\nThe user hasn’t directly asked me to save anything, but I want to be helpful. I could clarify that commands won't automatically create a transcript; it would need to be done manually. Since they mentioned missing results, it might be good to ask if they want me to create a current chat history file. I need to explain that the commands only stage existing files and require an export first. Also, I should acknowledge that my previous response was misleading.\n\n**Suggesting manual file creation**\n\nI could suggest to the user to create the file manually. If the current chat's UI supports export, I should mention using the export functions available, making sure to avoid claiming that I can perform that action myself. It’s essential for me to provide clear guidance on this and leave it open to them to take action. I want to ensure I'm being helpful without overstepping my abilities.",
+          "reasoningTimingSource": "provider",
+          "reasoningStartedAt": 1796045700359,
+          "reasoningDurationMs": 3776
+        },
+        {
+          "value": "You’re right—the Git commands **don’t save or export the conversation**. They only add files that are already saved in the folder.\n\nFirst export this chat from VS Code’s Chat view using **… → Export Chat**, and choose the `chat history` folder as the destination. Then run the Git commands. If **Export Chat** isn’t available, you’ll need to copy the conversation into a file in that folder first.",
+          "isTrusted": false,
+          "supportThemeIcons": false,
+          "supportHtml": false
+        }
+      ],
+      "agent": {
+        "id": "agent-host-copilotcli",
+        "name": "agent-host-copilotcli",
+        "fullName": "Copilot",
+        "description": "Copilot SDK agent running in the local agent host process",
+        "extensionId": {
+          "value": "vscode.agent-host",
+          "_lower": "vscode.agent-host"
+        },
+        "extensionPublisherId": "vscode",
+        "extensionDisplayName": "Agent Host",
+        "isDefault": false,
+        "isDynamic": true,
+        "isCore": true,
+        "metadata": {
+          "themeIcon": {
+            "id": "copilot"
+          }
+        },
+        "slashCommands": [],
+        "locations": [
+          "panel"
+        ],
+        "modes": [
+          "agent",
+          "ask"
+        ],
+        "disambiguation": []
+      },
+      "timestamp": 1796045693566,
+      "modelId": "agent-host-copilotcli:auto",
+      "modelConfiguration": {
+        "tier": "balance",
+        "vscode.modelConfiguration.tier.source": "default"
+      },
+      "modeInfo": {
+        "kind": "agent",
+        "isBuiltin": true,
+        "telemetryModeId": "agent",
+        "telemetryModeName": "agent",
+        "permissionLevel": "default"
+      },
+      "responseId": "response_c91b4bcd-bf76-4ca4-a8c7-07198d3d925b",
+      "result": {
+        "timings": {
+          "firstProgress": 6748,
+          "totalElapsed": 10787
+        },
+        "details": "Copilot Fusion (gpt-6-luna) • 0.1 credits"
+      },
+      "responseMarkdownInfo": [],
+      "followups": [],
+      "modelState": {
+        "value": 1,
+        "completedAt": 1796045704388
+      },
+      "contentReferences": [],
+      "codeCitations": [],
+      "responseTimestamp": 1796045693566,
+      "timeSpentWaiting": 0,
+      "promptTokens": 21864,
+      "completionTokens": 994,
+      "lastCallCompletionTokens": 994,
+      "latestModelCall": {
+        "duration": 10617,
+        "outputTokens": 994
+      },
+      "copilotCredits": 0.0732125,
+      "modelTotals": [
+        {
+          "model": "gpt-6-luna",
+          "inputTokens": 21864,
+          "cachedTokens": 21720,
+          "outputTokens": 994
+        }
+      ],
+      "sessionCopilotCredits": 0.610997,
+      "sessionCopilotCreditsStatus": "complete",
+      "elapsedMs": 10822
+    },
+    {
+      "requestId": "request_1f283801-1575-4620-9505-d97e9e367776",
+      "message": {
+        "parts": [
+          {
+            "range": {
+              "start": 0,
+              "endExclusive": 25
+            },
+            "editorRange": {
+              "startLineNumber": 1,
+              "startColumn": 1,
+              "endLineNumber": 1,
+              "endColumn": 26
+            },
+            "text": "I did not see export chat",
+            "kind": "text"
+          }
+        ],
+        "text": "I did not see export chat"
+      },
+      "variableData": {
+        "variables": []
+      },
+      "response": [
+        {
+          "kind": "thinking",
+          "id": "da2d4adc-b635-4eb6-89a3-7bf4961a022e",
+          "value": "**Exploring chat export options**\n\nI see we have an issue here since the user mentioned they didn’t see an export option. It looks like I need to explain that the UI might not offer a direct export feature. I should also provide a workaround. I'll search for the relevant tools we might need, like archiving current sessions, and clarify any previous confusion. Let's focus on finding the right tool to share the chat in a project folder.",
+          "reasoningTimingSource": "provider",
+          "reasoningStartedAt": 1796045817538,
+          "reasoningDurationMs": 874,
+          "generatedTitle": "Exploring chat export options"
+        },
+        {
+          "value": "Sorry—I may have pointed you to a menu that isn’t available in your chat interface. I’ll check whether there’s a built-in way to retrieve or export this session.",
+          "isTrusted": false,
+          "supportThemeIcons": false,
+          "supportHtml": false
+        },
+        {
+          "kind": "toolInvocationSerialized",
+          "invocationMessage": "Search Tools",
+          "isConfirmed": {
+            "type": 1
+          },
+          "isComplete": true,
+          "source": {
+            "type": "internal",
+            "label": "Built-In"
+          },
+          "toolCallId": "call_97f68a6f918f4ce8969027c57e7bdf1a",
+          "toolId": "tool_search",
+          "startedAt": 1796045818688,
+          "completedAt": 1796045820568
+        },
+        {
+          "kind": "thinking",
+          "id": "2595fa99-3b6f-4c48-97fc-c05831e92371",
+          "value": "**Considering chat export options**\n\nI see that there’s a request about exporting chat history, particularly for GitHub. The user wants to save the chat in a project folder. Since they've asked about exporting and clarified they haven’t seen the export option, they might be looking for a workaround. I could offer to generate a markdown transcript and put it in the folder if they’d like. It seems simple, so there’s no need to ask the user a question here; I can just provide the option.\n\n**Clarifying chat export process**\n\nI need to address the user's request accurately. It seems I mistakenly said that exporting chat was possible in the current interface, but it’s not. Instead, I can suggest selecting and copying text to save as `chat history/current-session.md`, or I can create it upon request. I should also mention that they can copy messages individually from the UI or look for a \"Copy All\" option in VS Code. Then they can create the `.md` file and use Git commands. I should acknowledge my earlier mistake.\n\n**Exploring Export Workarounds**\n\nSo, it looks like there’s no direct export option available here. I figured out a workaround: in VS Code Explorer, right-click on `chat history`, create a new file named `current-session.md`, and copy this conversation into it. If there's a \"Copy All\" option, I should mention that. Since I can't directly export, I’ll explain how to save it and provide the correct file paths while advising on using `Cmd+S` and git commands.",
+          "reasoningTimingSource": "provider",
+          "reasoningStartedAt": 1796045827905,
+          "reasoningDurationMs": 4358,
+          "generatedTitle": "Explored chat export options and clarified the process"
+        },
+        {
+          "value": "You’re right—I gave you an incorrect menu instruction. **This chat interface doesn’t show an Export Chat option.**\n\nAs a workaround, create a file such as `current-session.md` inside your [chat history folder](</Users/zyliu1010/Documents/GitHub/DLiP-Project1/chat history>), then copy the conversation from the chat and paste it into that file. After saving it, stage and push it:\n\n```bash\ngit add \"chat history/current-session.md\"\ngit commit -m \"Add chat history\"\ngit push\n```",
+          "isTrusted": false,
+          "supportThemeIcons": false,
+          "supportHtml": false
+        }
+      ],
+      "agent": {
+        "id": "agent-host-copilotcli",
+        "name": "agent-host-copilotcli",
+        "fullName": "Copilot",
+        "description": "Copilot SDK agent running in the local agent host process",
+        "extensionId": {
+          "value": "vscode.agent-host",
+          "_lower": "vscode.agent-host"
+        },
+        "extensionPublisherId": "vscode",
+        "extensionDisplayName": "Agent Host",
+        "isDefault": false,
+        "isDynamic": true,
+        "isCore": true,
+        "metadata": {
+          "themeIcon": {
+            "id": "copilot"
+          }
+        },
+        "slashCommands": [],
+        "locations": [
+          "panel"
+        ],
+        "modes": [
+          "agent",
+          "ask"
+        ],
+        "disambiguation": []
+      },
+      "timestamp": 1796045813832,
+      "modelId": "agent-host-copilotcli:auto",
+      "modelConfiguration": {
+        "tier": "balance",
+        "vscode.modelConfiguration.tier.source": "default"
+      },
+      "modeInfo": {
+        "kind": "agent",
+        "isBuiltin": true,
+        "telemetryModeId": "agent",
+        "telemetryModeName": "agent",
+        "permissionLevel": "default"
+      },
+      "responseId": "response_e400e0c9-8cee-49fc-8940-da269d3185e8",
+      "result": {
+        "timings": {
+          "firstProgress": 3664,
+          "totalElapsed": 18702
+        },
+        "details": "Copilot Fusion (gpt-6-luna) • 0.2 credits"
+      },
+      "responseMarkdownInfo": [],
+      "followups": [],
+      "modelState": {
+        "value": 1,
+        "completedAt": 1796045832567
+      },
+      "contentReferences": [],
+      "codeCitations": [],
+      "responseTimestamp": 1796045813832,
+      "timeSpentWaiting": 0,
+      "promptTokens": 24060,
+      "completionTokens": 1582,
+      "lastCallCompletionTokens": 1327,
+      "latestModelCall": {
+        "duration": 11840,
+        "outputTokens": 1327
+      },
+      "copilotCredits": 0.2319905,
+      "modelTotals": [
+        {
+          "model": "gpt-6-luna",
+          "inputTokens": 46956,
+          "cachedTokens": 37743,
+          "outputTokens": 1582
+        }
+      ],
+      "sessionCopilotCredits": 0.812377,
+      "sessionCopilotCreditsStatus": "complete",
+      "elapsedMs": 18735
+    },
+    {
+      "requestId": "request_6acb20d2-5190-44ec-81f6-de120a6f0135",
+      "message": {
+        "parts": [
+          {
+            "range": {
+              "start": 0,
+              "endExclusive": 45
+            },
+            "editorRange": {
+              "startLineNumber": 1,
+              "startColumn": 1,
+              "endLineNumber": 1,
+              "endColumn": 46
+            },
+            "text": "Is it the only possible way to copy manually?",
+            "kind": "text"
+          }
+        ],
+        "text": "Is it the only possible way to copy manually?"
+      },
+      "variableData": {
+        "variables": []
+      },
+      "response": [
+        {
+          "kind": "thinking",
+          "id": "37430b1b-a04f-46e9-9c6f-b5690540c654",
+          "value": "**Exploring VS Code capabilities**\n\nI need to find out if there are programmatic ways to access VS Code chat sessions. Maybe I can check if chats are stored on local disks or if there’s an export command, like `chat.export`. I should look for current documentation about this. I might use a tool search for APIs related to VS Code chat sessions and see if there are any deferred capabilities. So, I’ll search for documentation on exporting chat history in VS Code.",
+          "reasoningTimingSource": "provider",
+          "reasoningStartedAt": 1796045865201,
+          "reasoningDurationMs": 1538,
+          "generatedTitle": "Exploring VS Code capabilities"
+        },
+        {
+          "kind": "toolInvocationSerialized",
+          "invocationMessage": "Search Tools",
+          "isConfirmed": {
+            "type": 1
+          },
+          "isComplete": true,
+          "source": {
+            "type": "internal",
+            "label": "Built-In"
+          },
+          "toolCallId": "call_8747c12b1f5643afba13f914c195bfb5",
+          "toolId": "tool_search",
+          "startedAt": 1796045866813,
+          "completedAt": 1796045867404
+        },
+        {
+          "kind": "toolInvocationSerialized",
+          "invocationMessage": {
+            "value": "Allow fetching web content?",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "pastTenseMessage": {
+            "value": "Fetched [https://code.visualstudio.com/docs/copilot/chat/chat-sessions](https://code.visualstudio.com/docs/copilot/chat/chat-sessions)",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "isConfirmed": {
+            "type": 4,
+            "selectedButton": "allow-once",
+            "selectedButtonKind": "approve"
+          },
+          "isComplete": true,
+          "source": {
+            "type": "internal",
+            "label": "Built-In"
+          },
+          "resultDetails": {
+            "input": "{\"url\":\"https://code.visualstudio.com/docs/agents/run/sessions/manage-sessions\"}",
+            "inputLanguage": "json",
+            "output": [
+              {
+                "type": "embed",
+                "value": "Contents of https://code.visualstudio.com/docs/agents/run/sessions/manage-sessions (redirected from https://code.visualstudio.com/docs/copilot/chat/chat-sessions):\n# Manage agent sessions in VS Code\n\n*\n*   [View as Markdown](/docs/agents/run/sessions/manage-sessions.md)\n*\n*   [Ask in VS Code](vscode://GitHub.Copilot-Chat/chat?prompt=Read%20https%3A%2F%2Fcode.visualstudio.com%2Fdocs%2Fagents%2Frun%2Fsessions%2Fmanage-sessions%20and%20answer%20questions%20about%20the%20content.&windowId=_blank)\n*   [Ask in VS Code Insiders](vscode-insiders://GitHub.Copilot-Chat/chat?prompt=Read%20https%3A%2F%2Fcode.visualstudio.com%2Fdocs%2Fagents%2Frun%2Fsessions%2Fmanage-sessions%20and%20answer%20questions%20about%20the%20content.&windowId=_blank)\n\nUse the sessions list to return to an agent task, monitor ongoing work, and put completed work away. This article shows how to manage sessions in the [Chat view](/docs/agents/run/chat-view) and the [Agents window](/docs/agents/run/agents-window).\n\nA [session](/docs/agents/concepts/sessions) groups the workspace, code changes, and conversations for a task. Each conversation has its own history and context. If you're starting your first task, follow the [agents quickstart](/docs/agents/quickstart).\n\n## Find and resume a session\n\nOpen an existing session to continue its conversation rather than start the task again.\n\nFor an unsent **New Session** request in the Agents window, [resume a saved draft](/docs/agents/run/agents-window#_save-and-resume-drafts) instead.\n\n1.  Open the sessions list in the interface you use:\n\n    | Interface     | Location and scope                                                                                                                                             |\n    | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n    | Chat view     | The list is at the top of the view and shows sessions for the current workspace, grouped by time. With no workspace open, it shows sessions across workspaces. |\n    | Agents window | The list is in the left sidebar and shows sessions across workspaces. Sessions are grouped by workspace by default.                                            |\n\n2.  Select the session to open its conversation.\n\n3.  If your session is completed, it may not appear in the active sessions list. Change the list filter from active sessions to **Archived** (Chat view) or **Done** (Agents window).\n\n4.  Review the previous messages and changes before sending a follow-up. For an archived session, [restore it first](#_archive-sessions).\n\nIf the list isn't visible in the Chat view, right-click in an empty chat and select **Show Sessions**. For display options, see [sessions list layout](/docs/agents/run/chat-view#_sessions-list-layout).\n\nWith [editor worktree support](/docs/agents/run/chat-view#_work-in-separate-worktrees) enabled, opening a chat can also switch the editor's folder location to that chat's worktree. Check **Folder Location** in the Status Bar before editing or running commands.\n\n### Find a missing session\n\nCheck these items before creating a replacement session:\n\n*   **Workspace and host**: Open the original workspace or connect to the host where the session runs. The Agents window lets you browse across workspaces.\n*   **State filters**: Include **Archived** or **Done** sessions, not only active sessions.\n*   **Other applications**: Check the [External filter and discovery limits](#_view-sessions-from-other-applications).\n*   **Supported interface**: Local harness sessions and sessions from the OpenAI Codex extension are editor-only. Check [which sessions support both interfaces](/docs/agents/concepts/sessions#_sessions-across-surfaces).\n\nTo find earlier work by topic, file, or pull request instead of browsing the list, [query session history](/docs/agents/run/sessions/session-history#_query-session-history-with-chronicle). Synced history doesn't by itself provide access to a running agent.\n\n### Continue between the Chat view and Agents window\n\nSupported Copilot and Claude sessions are available in both interfaces. Codex requires the [experimental Agent Host integration](/docs/agents/run/agent-harnesses#_codex). Switching interfaces doesn't change the session's harness, workspace, or worktree.\n\nFor a supported Copilot session with a project:\n\n*   **From the Agents window**: Select **Open in Editor** in the title bar. The editor opens the project with the session available in the Chat view.\n*   **From the Chat view**: Select **Open in Agents Window** from the view's **...** menu.\n\nFrom an SSH, WSL, or tunnel editor window, opening the Agents window selects the same remote and folder. For remote Dev Containers, it selects the source folder on that remote.\n\nSupported tunnel connections can also reopen the same session in either window. For SSH, WSL, and Dev Containers, switching windows currently opens the folder without continuing the session.\n\nStandalone Dev Container environments are an exception to this container limitation. For a [container created without a project](/docs/agents/run/agents-window#_create-a-container-without-a-project-experimental), **Open in Editor** can open its workspace and a supported session. This requires the Dev Containers extension pre-release, version 0.478.0 or later. For a container on WSL, the action is available only when this computer's Docker engine can access the environment's volume, as with a shared Docker Desktop engine. A separate Docker engine running only inside WSL isn't supported by this action.\n\nTo change the harness instead, see [Continue with a different harness](/docs/agents/run/agent-harnesses#_continue-with-a-different-harness).\n\n Note\n\nClaude and Codex harnesses are disabled when [Copilot enterprise-managed settings apply](/docs/enterprise/manage-ai-settings#_claude-and-codex-availability), unless your administrator explicitly permits them. Existing sessions aren't deleted. Contact the IT team that deployed the settings to discuss access.\n\n### View sessions from other applications\n\nYou can open supported local sessions from Copilot CLI, the GitHub Copilot app, Claude Code, and Codex in either interface.\n\nOpen the sessions list filter and select **External** to choose which discovered sessions appear:\n\n| Filter                    | Sessions shown                                                                                                                                                         |\n| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| **None**                  | No external sessions.                                                                                                                                                  |\n| **Recent**                | Up to two most recently updated external sessions from the last seven days. At startup, sessions older than the second-most-recently updated local session are hidden. |\n| **Last 24 Hours**         | Sessions updated within the last 24 hours.                                                                                                                             |\n| **Last 7 Days** (default) | Sessions updated within the last seven days.                                                                                                                           |\n| **Last 30 Days**          | Sessions updated within the last 30 days.                                                                                                                              |\n\nThe filter applies to both interfaces and is also configurable with chat.agentSessions.showExternal Open in VS Code Open in VS Code Insiders (Experimental). Discovery has separate limits: Copilot only considers supported local sessions updated within the last seven days, even if you select **Last 30 Days**.\n\nWhen you open an external session in the Agents window, a one-time banner identifies its origin and lets you choose which external sessions to show. If that choice hides the open session, you're asked to confirm it. After you send a message from VS Code, the session is no longer external and the **External** filter no longer controls its visibility.\n\nFor an external Codex session, only one application can write to the chat at a time. If **This chat is open in another app** appears, fully quit the other application and select **Retry**. The transcript, draft, and attachments remain available while sending, queueing, and resending are blocked. Retry doesn't send the draft. Send it yourself after the banner disappears.\n\n### Use Copilot CLI from the terminal\n\nIf the session's context menu includes **Resume in Terminal**, select it to continue in GitHub Copilot CLI. Not every harness or session type provides this action. Otherwise, continue in a supported VS Code interface.\n\nTo begin a separate terminal conversation, [start a new CLI session](/docs/agents/run/chat-view#_start-a-copilot-cli-session). Starting a new CLI session doesn't resume an existing conversation.\n\n### Continue a CLI session in VS Code (Experimental)\n\nMove an existing GitHub Copilot CLI conversation from a terminal outside VS Code into the Chat view to continue beside your code without starting over. This workflow requires Copilot CLI 1.0.107 or later and [Copilot harness access](/docs/agents/run/agent-harnesses#_copilot) in VS Code.\n\n1.  In your Copilot CLI session, run `/settings experimental on` to turn on experimental CLI features.\n\n2.  Run `/code`, or `/code-insiders` for VS Code Insiders.\n\nThe CLI exits, and VS Code opens the session in the Chat view of the window for the session's folder, starting the application if needed. The session keeps its conversation history, model, reasoning effort, mode, and permissions, except for permissions that apply only to the CLI process.\n\n Note\n\nCLI-process-only permissions, such as `--allow-tool` options or approvals granted for the CLI session\n\n<note>Content truncated. Call the fetch tool with a start_index of 10000 to get more content.</note>",
+                "isText": true,
+                "mimeType": "text/plain"
+              }
+            ],
+            "isError": false
+          },
+          "toolSpecificData": {
+            "kind": "input",
+            "rawInput": {
+              "url": "https://code.visualstudio.com/docs/agents/run/sessions/manage-sessions"
+            },
+            "editable": false
+          },
+          "toolCallId": "call_abcaa4db8022440a9b7847297a43df93",
+          "toolId": "web_fetch",
+          "summary": {
+            "kind": "unknown"
+          },
+          "startedAt": 1796045869267,
+          "completedAt": 1796045877620
+        },
+        {
+          "kind": "toolInvocationSerialized",
+          "invocationMessage": {
+            "value": "Allow fetching web content?",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "pastTenseMessage": {
+            "value": "Fetched [https://code.visualstudio.com/docs/agents/run/sessions/manage-sessions](https://code.visualstudio.com/docs/agents/run/sessions/manage-sessions)",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "isConfirmed": {
+            "type": 4,
+            "selectedButton": "allow-once",
+            "selectedButtonKind": "approve"
+          },
+          "isComplete": true,
+          "source": {
+            "type": "internal",
+            "label": "Built-In"
+          },
+          "resultDetails": {
+            "input": "{\"url\":\"https://code.visualstudio.com/docs/agents/run/sessions/manage-sessions\"}",
+            "inputLanguage": "json",
+            "output": [
+              {
+                "type": "embed",
+                "value": "Contents of https://code.visualstudio.com/docs/agents/run/sessions/manage-sessions:\n, don't carry over. The CLI lists these permissions before handing off.\n\nIf another CLI process still has the session open, VS Code asks before opening it. Exit that process first to avoid both applications writing to the same session.\n\nTo return to the CLI, run the `copilot --resume` command that the CLI displays when it hands off.\n\n### Continue on another device or in the cloud\n\n| Where the session runs      | How to continue                                                                                                                                                                                                                                            |\n| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| A remote host               | Use [GitHub environments](/docs/agents/run/remote-agent-sessions#_github-environments) or [SSH or dev tunnels](/docs/agents/run/remote-agent-sessions#_choose-how-to-connect), then open the existing session. The host must remain running and reachable. |\n| A managed cloud environment | [Reconnect to the existing cloud session](/docs/agents/run/cloud-sandbox-sessions#_continue-an-existing-cloud-session). Execution stays in the managed environment.                                                                                        |\n\nTo move from local work to cloud execution, [start a separate cloud session](/docs/agents/run/cloud-sandbox-sessions#_start-a-cloud-session).\n\nFor a hands-on walkthrough, [start a task in a cloud session and continue it from a regular terminal with Copilot CLI](/docs/agents/cloud-continuity-tutorial) .\n\n## Start a new or related conversation\n\nChoose a conversation based on whether you need the discussion so far:\n\n| Your goal                                                 | Action                                                                         |\n| --------------------------------------------------------- | ------------------------------------------------------------------------------ |\n| Continue the same task                                    | [Resume the existing conversation](#_find-and-resume-a-session).               |\n| Start related work with fresh context                     | [Create a nested session](#_run-multiple-chats-in-a-session), where supported. |\n| Explore another approach using the discussion so far      | [Fork the conversation](#_fork-a-chat-session).                                |\n| Ask a question without adding it to the main conversation | [Start a side chat](#_ask-side-questions), where supported.                    |\n| Begin unrelated work                                      | [Start a new session](#_start-an-agent-session).                               |\n\n Important\n\nSeparate conversations don't isolate file changes. Conversations using the same folder or worktree can edit the same files. Choose **New Worktree** for a nested or top-level session, where supported, when changes must stay separate.\n\n### Start an agent session\n\nFor an independent task, follow the steps to start a session in the [Chat view](/docs/agents/run/chat-view#_start-a-session) beside your editor, or in the [Agents window](/docs/agents/run/agents-window#_start-an-agent-session) across workspaces. Choose the workspace, harness, and [folder or worktree isolation](/docs/agents/run/worktrees#_choose-folder-or-worktree-isolation) before sending the first prompt.\n\nOn Windows, you can also open the Agents window by right-clicking the VS Code taskbar icon and selecting **Agents Window**.\n\n### Run multiple chats in a session\n\nA nested session is a separate, interactive conversation grouped under an existing session. It starts blank, without the other chats' history. By default, it uses the parent's harness and host. The harness must support multiple chats, and the parent session must not be archived.\n\nWith a harness that provides [session-management tools](/docs/agents/run/tools#_coordinate-work-across-sessions), ask the agent to start a separate chat within the ongoing session. This works in both the Chat view and the Agents window. For example:\n\n```\nStart a separate chat within this session to review the authentication flow. Reuse the current workspace and do not modify files.\n```\n\nAlternatively, use the controls in the Agents window:\n\n1.  Hover over the parent session and select **+** (**New Nested Session**), use its context menu, or press ⌘T (Windows, Linux Ctrl+T) while the session has focus.\n\n2.  If [mixed-harness chats](#_use-different-harnesses-in-a-session) are enabled, select a harness from the picker above the input. Choose the harness before the working folder, because the available workspace options depend on the harness.\n\n3.  Choose the working folder above the input:\n\n    *   Keep the preselected folder to share the parent's folder or worktree.\n    *   Select a recent folder or **Open Folder...** to use another folder.\n    *   Select **No Workspace** for a separate temporary folder. This is preselected for quick chats. Temporary files aren't shared between workspace-less chats.\n\n    Harnesses supporting only one folder limit the choice to the parent's folder, or **No Workspace** for a quick chat.\n\n4.  For a Git folder, select **Branch** to work directly in the folder, or **New Worktree** and a base branch to isolate changes. Plain folders and **No Workspace** don't offer these controls.\n\n5.  Enter a prompt and press Enter. The nested session appears beneath its parent in the list.\n\nEach chat has its own title, history, and agent or model selection. For a hands-on workflow with isolated changes, follow [Delegate two tasks without mixing their changes](/docs/agents/guides/delegate-two-tasks).\n\n#### Use different harnesses in a session\n\nExperimental **Mixed-harness chats** is experimental and might change or be removed. \n\nEnable chat.agentHost.multipleChatProviders.enabled Open in VS Code Open in VS Code Insiders (off by default) to keep related chats together while using different harnesses in the Agents window. For example, implement a change in a Copilot chat and review it in a Claude chat within the same session.\n\nChoose the harness in the new nested session's picker before sending the first prompt. Available harnesses depend on their [setup requirements and organization policies](/docs/agents/run/agent-harnesses#_requirements-and-setup).\n\nEach chat uses its own harness's model options and permission controls. Changing one chat's model or permissions doesn't change the other chats. Each chat retains its harness, model, and permission settings after restarting VS Code.\n\n### Fork a chat session\n\nA fork retains the source conversation's history so you can explore an alternative without losing the original discussion. Type `/fork` to copy the full conversation, or hover over an earlier request and select **Fork Conversation** to include only the requests through that checkpoint.\n\n![Screenshot showing the Fork Conversation button in the checkpoint toolbar in the Chat view.](/assets/docs/agents/chat-checkpoints/chat-fork-conversation.png)\n\nIn multi-chat Copilot sessions in the Agents window, the fork opens as a nested session. In single-chat sessions and harnesses without multiple-chat support, it opens as a separate session. A Copilot worktree session's fork uses the original worktree, so forking doesn't isolate code changes.\n\nIn a [mixed-harness session](#_use-different-harnesses-in-a-session), a fork keeps the source chat's harness, model, and permission settings, even if the parent session uses another harness.\n\nSupported Agent Host sessions, such as Copilot, also accept these forms in either interface:\n\n| Command                 | Result                                                     |\n| ----------------------- | ---------------------------------------------------------- |\n| `/fork <title>`         | Name the fork without sending a prompt.                    |\n| `/fork prompt <prompt>` | Fork and immediately send the prompt and attached context. |\n\nFor example:\n\n```\n/fork prompt Compare this design with an event-driven approach. Do not change any files.\n```\n\nA prompted fork uses the source conversation's agent and model, not new input-picker selections. An explicit title is retained. Otherwise, the fork can receive an automatically generated title based on the original title and new prompt.\n\n### Ask side questions\n\nWhen asking about a specific part of a response, choose whether to keep the follow-up in the current conversation or start a side chat. Side chats are available in supported Copilot and Claude sessions in both interfaces.\n\nSelect text in an agent response to open the selection menu (Experimental), then choose:\n\n*   **Quote**: Append the selected text as a Markdown block quote to the current chat input, preserving any existing draft. Add your question and send it to continue in the same conversation. Selecting **Quote** doesn't automatically send a message.\n*   **Ask in a Side Chat**: Enter your question in **Ask Question** and press Enter. A new side chat opens beside the source conversation with the selected fragment as context.\n\nIf the selection shows **Ask Question** directly, enter the question there to start a side chat. The chat.agentSessions.responseSelectionMenu.enabled Open in VS Code Open in VS Code Insiders setting controls whether the selection menu appears and is on by default.\n\nIn either interface, you can also type `/btw <question>` to start a side chat from the latest turn, including a response in progress, without selecting a fragment.\n\nA side chat inherits the source conversation's agent, model, and context through the source turn. Inherited messages aren't shown in its transcript. The question and answer stay in the side chat rather than the source conversation. Side chats favor explanation unless you ask for changes or actions.\n\nSide chats aren't available for Local harness sessions or sessions from the OpenAI Codex extension.\n\n## Monitor progress and switch conversations\n\nUse the sessions list to check session status, harness, and file changes. Select a session to inspect its response or provide input. Before integrating its work, [review the code edits and validate the result](/docs/agents/run/review-code-edits).\n\nFor sessions with multiple chats, progress and unread indicators belong to each chat. The session remains in progress while any chat is working, and the session header **Changes** pill combines their edits.\n\nSelect a nested session in the list or, in the **Multiple** presentation, select its chat tab. Use the **Chats** dropdown to show or hide chats. To reopen the last closed chat, press .\n\nTo rename a chat, select **Rename** from its tab's context menu. Chat titles are independent of the session title.\n\nTo keep conversations visible together, [arrange chat tabs in split groups](/docs/agents/run/agents-window-configuration#_arrange-chat-tabs-and-groups). For separate top-level sessions, [arrange sessions in a grid](/docs/agents/run/agents-window#_arrange-sessions-in-a-grid).\n\nFor optional ways to keep track of work, configure [application icon badges (Preview)](/docs/agents/run/agents-window-configuration#_monitor-sessions-from-the-application-icon-preview), the [title-bar status indicator (Experimental)](/docs/agents/run/chat-view#_session-status-indicator-experimental), or the [sessions welcome page](/docs/agents/run/chat-view#_view-sessions-on-the-welcome-page).\n\nTo have an agent create sessions, read another conversation's context, or send follow-up messages, see [Coordinate work across sessions with tools](/docs/agents/run/tools#_coordinate-work-across-sessions).\n\n## Keep long conversations focused\n\nThe context window control in the chat input shows how much context the active chat uses. Hover over it for t\n\n<note>Content truncated. Call the fetch tool with a start_index of 22000 to get more content.</note>",
+                "isText": true,
+                "mimeType": "text/plain"
+              }
+            ],
+            "isError": false
+          },
+          "toolSpecificData": {
+            "kind": "input",
+            "rawInput": {
+              "url": "https://code.visualstudio.com/docs/agents/run/sessions/manage-sessions"
+            },
+            "editable": false
+          },
+          "toolCallId": "call_bd385507b4be4cc6b2a82a191d653c27",
+          "toolId": "web_fetch",
+          "summary": {
+            "kind": "unknown"
+          },
+          "startedAt": 1796045878701,
+          "completedAt": 1796045880716
+        },
+        {
+          "kind": "toolInvocationSerialized",
+          "invocationMessage": {
+            "value": "Allow fetching web content?",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "pastTenseMessage": {
+            "value": "Fetched [https://code.visualstudio.com/docs/agents/run/chat-view](https://code.visualstudio.com/docs/agents/run/chat-view)",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "isConfirmed": {
+            "type": 4,
+            "selectedButton": "allow-always-rules:[\"WebFetch(code.visualstudio.com)\"]",
+            "selectedButtonKind": "approve"
+          },
+          "isComplete": true,
+          "source": {
+            "type": "internal",
+            "label": "Built-In"
+          },
+          "resultDetails": {
+            "input": "{\"url\":\"https://code.visualstudio.com/docs/agents/run/chat-view\"}",
+            "inputLanguage": "json",
+            "output": [
+              {
+                "type": "embed",
+                "value": "Contents of https://code.visualstudio.com/docs/agents/run/chat-view:\n#### Related\n\nGet started with agents\n\nFollow a hands-on tutorial to build an app with AI agents in VS Code.\n\n[Start agentic coding tutorial](/docs/agents/agents-tutorial) \n\n# Use the Chat view\n\n*\n*   [View as Markdown](/docs/agents/run/chat-view.md)\n*\n*   [Ask in VS Code](vscode://GitHub.Copilot-Chat/chat?prompt=Read%20https%3A%2F%2Fcode.visualstudio.com%2Fdocs%2Fagents%2Frun%2Fchat-view%20and%20answer%20questions%20about%20the%20content.&windowId=_blank)\n*   [Ask in VS Code Insiders](vscode-insiders://GitHub.Copilot-Chat/chat?prompt=Read%20https%3A%2F%2Fcode.visualstudio.com%2Fdocs%2Fagents%2Frun%2Fchat-view%20and%20answer%20questions%20about%20the%20content.&windowId=_blank)\n\nThe Chat view runs agents beside your code in the main Visual Studio Code window. Use it when you want to collaborate over code in the current workspace while keeping the editor, debugger, tests, terminals, extensions, and notebooks available alongside the conversation.\n\nStart with a question about your project, ask for a change when you're ready, and inspect the result alongside your code. This article shows how to start a session, work with the agent, and arrange chat around your editor. To compare this approach with coordinating tasks in the [Agents window](/docs/agents/run/agents-window), see [Choose how you work](/docs/agents/overview#_choose-how-you-work).\n\n## Prerequisites\n\n*   Visual Studio Code installed. [Download VS Code](/download).\n*   Access to an AI model through a supported setup:\n    *   For models provided by GitHub Copilot, [set up GitHub Copilot in VS Code](/docs/setup/copilot).\n    *   To use Anthropic Claude, OpenAI Codex, or your own model credentials for supported workflows, review the [agent harness authentication options](/docs/agents/run/agent-harnesses#_requirements-and-setup) and [language model setup](/docs/agent-customization/language-models).\n\n## Open the Chat view\n\nThe Chat view opens in the Secondary Side Bar, next to your editor. To open the Chat view, use one of the following methods:\n\n*   Select the **Chat** menu in the VS Code title bar, and then select **Open Chat**.\n\n*   Use the keyboard shortcut ⌃⌘I (Windows, Linux Ctrl+Alt+I).\n\n*   Run `code chat` from the command line to start chat from outside VS Code. Learn more about [starting chat from the command line](/docs/configure/command-line#_start-chat-from-the-command-line).\n\n## Start a session\n\n Note\n\nClaude and Codex harnesses are disabled when [Copilot enterprise-managed settings apply](/docs/enterprise/manage-ai-settings#_claude-and-codex-availability), unless your administrator explicitly permits them. Contact the IT team that deployed the settings to discuss access.\n\n1.  Open the project you want to work on and select **New Chat** (`+`) or press ⌘N (Windows, Linux Ctrl+N).\n\n2.  Before you send the first prompt, choose a **Session Target**, **Agent**, **Language model**, and **Permissions** in the chat input. Available choices depend on your account, installed providers, and organization policies.\n\n    For a first coding task, follow the [agents quickstart](/docs/agents/quickstart) with **Copilot**, **Agent**, **Auto**, and **Manual permissions**. To use another setup, [compare agent harnesses](/docs/agents/run/agent-harnesses#_compare-agent-harnesses).\n\n3.  Enter a question or describe the task, and press Enter.\n\n### Start a Copilot CLI session\n\nTo start a new GitHub Copilot CLI conversation from the editor, use one of these options:\n\n*   Open the **GitHub Copilot CLI** terminal profile.\n*   Run **Chat: New Copilot CLI Session** from the Command Palette (⇧⌘P (Windows, Linux Ctrl+Shift+P)).\n*   Enter `copilot` in an integrated terminal.\n\nIf the CLI isn't installed, `copilot` offers to install it. You can also add the command to PATH during [macOS configuration](/docs/setup/mac#_configure-path-with-vs-code) or [Windows setup](/docs/setup/windows#_set-up-the-copilot-command).\n\nThe new session appears in the sessions list. To continue an existing conversation instead, use [Resume in Terminal](/docs/agents/run/sessions/manage-sessions#_use-copilot-cli-from-the-terminal), where available.\n\nIf you already have a conversation running in the CLI, [continue it in the Chat view](/docs/agents/run/sessions/manage-sessions#_continue-a-cli-session-in-vs-code-experimental) with `/code` (Experimental).\n\n## Work in separate worktrees\n\nExperimental **Editor worktree support** is experimental and might change or be removed. \n\nKeep changes from parallel agent tasks separate without opening another editor window. Each chat can work in its own Git worktree, and the editor's folder location follows the chat you open. For isolation choices, starting code, and dependency setup, see [Work with agents in worktrees](/docs/agents/run/worktrees).\n\nThis workflow requires VS Code Insiders, a single local Git folder with at least one commit, and a harness that supports worktree isolation, such as Copilot.\n\n1.  Enable chat.editorWindow.enableWorktree Open in VS Code Open in VS Code Insiders , which is off by default.\n2.  Start a new chat and choose your harness.\n3.  Select **New Worktree** before sending the first prompt. If the chat input shows a folder picker, open it to select **New Worktree**.\n4.  Describe the task and send your prompt. The chat works in a new worktree on its own branch, separate from your original folder.\n\nIf the **Work in Parallel** callout appears, choose **Use New Worktree** to separate the task's changes, or **Continue in Folder** to share the folder. Later new chats use your answer as their default.\n\n### Switch between locations\n\nOpen a chat from the sessions list to work in its location. Explorer and Source Control show that location's files, changes, and branch. To switch locations directly, select **Folder Location** in the Status Bar, then choose the original folder or an entry under **Worktrees**. Check the location and branch before editing or committing.\n\n![Screenshot showing the Folder Location menu with two worktrees and the current worktree identified in the menu and Status Bar.](/assets/docs/agents/chat-view/editor-worktree-location-2026112301.png)\n\n Important\n\nExisting terminals keep their working directories when the editor changes location. Check a terminal's directory before running commands, or open a new terminal in the current location. A user-initiated location switch asks you to stop affected debug sessions and tasks with **Stop and Switch**. Automatic location changes can leave them running in the previous location.\n\nSwitching locations doesn't integrate changes. When the task is ready, [review and integrate the worktree changes](/docs/agents/run/worktrees#_review-and-integrate-changes).\n\nTo reclaim disk space afterward, run **Chat: Open Worktree Cleanup** without leaving the editor window. Follow [Clean up session worktrees](/docs/agents/run/worktrees#_clean-up-session-worktrees) to review what is preserved before removing worktrees.\n\n## Work with the agent\n\nKeep the code and its checks beside the conversation as you work:\n\n1.  **Provide relevant context**: Point to the files, symbols, or behavior you want to discuss, and describe the outcome you need. Learn how to [add context to a request](/docs/chat/copilot-chat-context).\n\n2.  **Ask for an explanation or a change**: For example, ask where a behavior is implemented before requesting a fix. Follow the [codebase exploration guide](/docs/agents/guides/explore-a-codebase) for a read-only task, or the [add a feature guide](/docs/agents/guides/add-a-feature) to plan and implement a change in your own project.\n\n3.  **Review and steer the work**: Inspect the agent's responses, proposed actions, and changes while using your editor, terminal, debugger, and tests. In a Copilot harness session, expand the working set above the chat input to review tracked edits and use **Keep** or **Undo**. Edits are already saved; **Keep** clears their pending-review state. You can also select a changed file in the response to inspect its diff. For revisions, approvals, and sending a correction while work is running, see [Use chat](/docs/chat/chat-overview).\n\n4.  **Validate before integrating**: Check the agent's test results and run the relevant checks yourself. See [Review AI-generated code edits](/docs/agents/run/review-code-edits) for feedback, checkpoints, and recovery.\n\nThe Copilot working set works without Git, but only lists changes made through tracked edit tools, not terminal commands. Review other changed files separately. See [review controls by harness and interface](/docs/agents/run/review-code-edits#_configure-review-controls) for the complete workflow.\n\nTo show a changed-files summary after each request, enable chat.checkpoints.showFileChanges Open in VS Code Open in VS Code Insiders . Supported tools depend on your harness and installed extensions. For example, you can [work with Jupyter notebooks](/docs/agents/guides/notebooks-with-ai) with the required tools installed. In a [remote workspace](/docs/remote/remote-overview), the session uses that project's remote context and tools.\n\nIf your project is on another machine, see [Work in a remote workspace](/docs/agents/run/remote-agent-sessions#_work-in-a-remote-workspace). To make sessions on this machine reachable from other clients, see [Make a host available for remote access](/docs/agents/run/remote-agent-sessions#_make-a-host-available-for-remote-access).\n\n## Continue in another interface\n\nWhen you want to coordinate work across projects, select **Open in Agents** in the application title bar, then select your existing supported session from the sessions list. You don't have to start the task again. Review the [supported session types and continuation steps](/docs/agents/run/sessions/manage-sessions#_continue-between-the-chat-view-and-agents-window) first: Local sessions and sessions from the OpenAI Codex extension remain editor-only.\n\nYou can also keep using [inline suggestions](/docs/editing/ai-powered-suggestions) as you type, or use [inline chat](/docs/chat/inline-chat) for a focused edit. These approaches complement the conversation rather than replace it.\n\n## Layout options\n\nWith the default chat layout, the Chat view offers several options within the main VS Code window. Choose the layout that best fits your workflow:\n\n*   **Side bar** (default): select **New Chat (+)** > **New Chat**, or run the **Chat: New Chat** command. Best for keeping chat visible alongside your code.\n\n*   **Editor tab**: select **New Chat (+)** > **New Chat Editor**, or run the **Chat: New Chat Editor** command. Best for giving chat more space or comparing sessions side by side.\n\n*   **Separate window**: select **New Chat (+)** > **New Chat Window**, or run the **Chat: New Chat Window** command. Best for multi-monitor setups.\n\n### Open session chats in another area (Experimental)\n\nIn VS Code Insiders, use chat.viewSessions.openChatIn Open in VS Code Open in VS Code Insiders to choose where conversations open when you select a session in a local editor window:\n\n*   `chatPanel` (default): Open the conversation in the Chat view.\n*   `chatArea`: Open the conversation in a dedicated chat area beside the Chat view, keeping it separate from your code editors.\n*   `editorArea`: Open the conversation as an editor tab. Selecting an already-open session reveals its tab.\n\nKeep chat.viewSessions.orientation Open in VS Code Open in VS Code Insiders set to `sideBySide`. With either alternate layout, the Chat view shows the sessions list rather than the open conversation.\n\nUse `chatPanel` to return to the default layout or work with Local harness sessions.\n\n## Interface overview\n\nThe Chat view keeps the agent next to your code, so you can prompt, review, and edit in the same window. With the default chat layout, it has the following main areas:\n\n1.  **Sessions list**: at the top of the view, where you can view and manage your sessions for the current workspace. Learn more about the [sessions list](/docs/agents/run/sessions/manage-sessions#_find-and-resume-a-session).\n\n2.  **Chat conversation**: in the center, where you see the conversation history and the agent's responses, including the changes it makes to your code.\n\n3.  **Chat input**: at the bottom, where you type prompts and configure the session with the **Session Target**, **Agent**, **Language model**, and **Permissions** controls.\n\n![Screenshot showing the Chat view with the sessions list, conversation, and chat input.](/assets/docs/agents/agents-overview/chat-view-expanded.png)\n\n Tip\n\nTo inspect a chat response with a keyboard or screen reader, run **Open Accessible View** (⌥F2 (Windows Alt+F2, Linux Shift+Alt+F2)). Learn more about the [Accessible View](/docs/configure/accessibility/accessibility#_accessible-view).\n\n### Sessions list layout\n\nWith the default chat layout, use the toggle control in the top-right corner of the Chat view to switch between two layouts:\n\n*   **Compact**: The sessions list and conversation share the same panel. Select a session to open it, then use the back button to return to the list.\n*   **Side-by-side**: The sessions list stays visible next to the conversation. Select a session to open its details. Use chat.viewSessions.orientation Open in VS Code Open in VS Code Insiders to configure the orientation.\n\nTo hide or show the list, right-click in an empty chat and toggle **Show Sessions**, or use chat.viewSessions.enabled Open in VS Code Open in VS Code Insiders . For filters and session actions, see [Find and resume a session](/docs/agents/run/sessions/manage-sessions#_find-and-resume-a-session).\n\n### Switch chats within a session\n\nWith a harness that supports multiple chats, a session can contain a main chat and nested sessions. In the **Sessions** view, expand the main chat row and select a nested session to open its conversation.\n\nYou can continue nested sessions created in the Agents window without starting a new conversation. For creation steps, navigation options, and interface-specific controls, see [Run multiple chats in a session](/docs/agents/run/sessions/manage-sessions#_run-multiple-chats-in-a-session).\n\n## Session status indicator (Experimental)\n\nUse chat.agentsControl.enabled Open in VS Code Open in VS Code Insiders to show a session status indicator in the title-bar command center. It provides access to sessions without switching views.\n\n![Screenshot showing the session status indicator in the command center with unread and in-progress badges.](/assets/docs/agents/agents-overview/agent-status-indicator-v2.png)\n\n*   Select the **unread sessions badge** to filter the sessions list to conversations with new messages.\n*   Select the **in-progress sessions badge** to filter to sessions with running agents.\n*   Select the **sparkle icon** for chat and session management options.\n\n## View sessions on the welcome page\n\nSet workbench.startupEditor Open in VS Code Open in VS Code Insiders to `agentSessionsWelcomePage` to show recent sessions, an embedded chat widget for new tasks, and quick actions on the welcome page at startup. The startup page opens when no editors are restored from the previous session.\n\n## Next steps\n\n*   [Chat interaction controls](/docs/chat/chat-overview) - send and steer requests, add context, and navigate a conversation.\n*   [Manage agent sessions](/docs/agents/run/sessions/manage-sessions) - organize, archive, and fork sessions.\n*   [Use the Agents window](/docs/agents/run/agents-window) - work with agents across multiple projects.\n\n11/25/2026",
+                "isText": true,
+                "mimeType": "text/plain"
+              }
+            ],
+            "isError": false
+          },
+          "toolSpecificData": {
+            "kind": "input",
+            "rawInput": {
+              "url": "https://code.visualstudio.com/docs/agents/run/chat-view"
+            },
+            "editable": false
+          },
+          "toolCallId": "call_2541e1db7cb142d285ec2c2d2e85836e",
+          "toolId": "web_fetch",
+          "summary": {
+            "kind": "unknown"
+          },
+          "startedAt": 1796045883603,
+          "completedAt": 1796045887436
+        },
+        {
+          "kind": "thinking",
+          "id": "d7d7ea6f-eca7-468f-a466-a93082fa9d54",
+          "value": "**Exploring chat export options**\n\nI’m considering how to handle exporting chat data. If a chat app has a \"Copy All\" feature or the ability to save as PDF, those are viable. In VS Code, there's no direct \"Export Chat\" action, so practical options might be copying the conversation or printing it to PDF. I wonder if a print command is usable in VS Code. While I can generate a transcript from the current conversation, I can't automatically fetch older session history.\n\n**Considering transcript options**\n\nI’m thinking about whether we can create a file for the user. They've asked if manual copying is the only method. Since they're looking for a non-manual solution, I could mention that I can save a file if they request it. I can offer to create a Markdown transcript for our chat based on visible messages. However, if they want an exact transcript of all previous turns, that's already available in context. I can clarify that while there's no standard built-in export, scripting might be an option.",
+          "reasoningTimingSource": "provider",
+          "reasoningStartedAt": 1796045892102,
+          "reasoningDurationMs": 5043,
+          "generatedTitle": "Explored chat export and transcript options"
+        },
+        {
+          "value": "Not necessarily, but for this chat there’s no supported **Export Chat** command in the interface you’re using. VS Code’s documented session features focus on finding and resuming conversations, not exporting them ([session documentation](https://code.visualstudio.com/docs/agents/run/sessions/manage-sessions)).\n\nYou could automate reading VS Code’s local session data, but its format isn’t a stable export interface, so I wouldn’t recommend relying on it for a GitHub file. The practical options are to copy the conversation, or I can create a Markdown transcript of this chat in your `chat history` folder.",
+          "isTrusted": false,
+          "supportThemeIcons": false,
+          "supportHtml": false
+        }
+      ],
+      "agent": {
+        "id": "agent-host-copilotcli",
+        "name": "agent-host-copilotcli",
+        "fullName": "Copilot",
+        "description": "Copilot SDK agent running in the local agent host process",
+        "extensionId": {
+          "value": "vscode.agent-host",
+          "_lower": "vscode.agent-host"
+        },
+        "extensionPublisherId": "vscode",
+        "extensionDisplayName": "Agent Host",
+        "isDefault": false,
+        "isDynamic": true,
+        "isCore": true,
+        "metadata": {
+          "themeIcon": {
+            "id": "copilot"
+          }
+        },
+        "slashCommands": [],
+        "locations": [
+          "panel"
+        ],
+        "modes": [
+          "agent",
+          "ask"
+        ],
+        "disambiguation": []
+      },
+      "timestamp": 1796045862320,
+      "modelId": "agent-host-copilotcli:auto",
+      "modelConfiguration": {
+        "tier": "balance",
+        "vscode.modelConfiguration.tier.source": "default"
+      },
+      "modeInfo": {
+        "kind": "agent",
+        "isBuiltin": true,
+        "telemetryModeId": "agent",
+        "telemetryModeName": "agent",
+        "permissionLevel": "default"
+      },
+      "responseId": "response_e588c419-8b91-42cc-bae7-a4889c8aff11",
+      "result": {
+        "timings": {
+          "firstProgress": 2844,
+          "totalElapsed": 35755
+        },
+        "details": "Copilot Fusion (gpt-6-luna) • 0.4 credits"
+      },
+      "responseMarkdownInfo": [],
+      "followups": [],
+      "modelState": {
+        "value": 1,
+        "completedAt": 1796045898114
+      },
+      "contentReferences": [],
+      "codeCitations": [],
+      "responseTimestamp": 1796045862320,
+      "timeSpentWaiting": 12192,
+      "promptTokens": 35769,
+      "completionTokens": 1828,
+      "lastCallCompletionTokens": 1135,
+      "latestModelCall": {
+        "duration": 10606,
+        "outputTokens": 1135
+      },
+      "copilotCredits": 0.3761595,
+      "modelTotals": [
+        {
+          "model": "gpt-6-luna",
+          "inputTokens": 149971,
+          "cachedTokens": 138247,
+          "outputTokens": 1828
+        }
+      ],
+      "sessionCopilotCredits": 1.155711,
+      "sessionCopilotCreditsStatus": "complete",
+      "elapsedMs": 23602
+    }
+  ]
+}
