@@ -5,6 +5,7 @@ import chess
 import chess.pgn
 import time
 import sys
+import os
 
 
 # This file formats the data for deep learning CNN
@@ -137,9 +138,10 @@ def main():
     year = sys.argv[1]
     month = sys.argv[2]
     file_path = f"data/game_zips/lichess_db_standard_rated_{year}-{month}.pgn.zst"
-    max_game_per_month = 30000
-    max_game_per_month = 100
-    out_dir = "data/processed_games/"
+    max_game_per_month = int(sys.argv[3]) if len(sys.argv) > 3 else 100
+    out_dir = sys.argv[4] if len(sys.argv) > 4 else "data/processed_games/"
+    out_dir = out_dir.rstrip("/") + "/"
+    os.makedirs(out_dir, exist_ok=True)
     game_count = 0
     start = time.time()
 
