@@ -10,7 +10,7 @@
     "2026-09"
   ],
   "pilot_games": 1000,
-  "target_games": null,
+  "target_games": 600000,
   "require_eval": true,
   "require_clock": true,
   "time_controls": null,
