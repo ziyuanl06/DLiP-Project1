@@ -19,9 +19,8 @@
   "save_has_eval_flag": true,
   "split_by": "game",
   "split_fractions": {
-    "train": 0.72,
-    "val": 0.18,
-    "test": 0.1
+    "train-test": 0.1,
+    "train-val": 0.2
   },
   "seed": 42,
   "compact_dir": "/Users/Shared/DLiP/data/compact_games",
