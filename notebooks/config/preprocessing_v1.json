@@ -23,5 +23,8 @@
     "val": 0.18,
     "test": 0.1
   },
-  "seed": 42
+  "seed": 42,
+  "compact_dir": "/Users/Shared/DLiP/data/compact_games",
+  "compact_pilot_dir": "/Users/Shared/DLiP/data/compact_games_pilot",
+  "convert_workers": 12
 }
