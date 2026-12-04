@@ -12,11 +12,11 @@ We replicate and extend **Omori & Tadepalli (2025), _Chess Rating Estimation fro
 - **Training:** batch size 32, learning rate 1e-4, weight decay 1e-5, 50 epochs, dropout 0.5, learning-rate patience 10, learning-rate factor 0.5.
 - **Metrics:** mean absolute error (MAE) and mean squared error (MSE), reported per model (with or without clock times) and per time control. The paper reports an average MAE of 182 rating points.
 
-## Our data
+## Data
 
 The games come from the [Lichess database](https://database.lichess.org/). The paper used 1.2 million games from April 2021 to July 2024, 30,000 per month. One month of data is about 30 GB, so we use **600,000 games each from September and October 2026, 1.2 million games in total**. We keep only games that include engine evaluations and clock times.
 
-| | White | Black | Moves per game |
+| | White Elo | Black Elo | Moves per game |
 |---|---:|---:|---:|
 | Mean | 1604.6 | 1605.5 | 66.2 |
 | Std | 423 | 423 | 28 |
@@ -26,11 +26,11 @@ The original code stores each game as its own pickle file, about 253 GB in total
 
 ## Our extensions (planned)
 
-- **Unidirectional LSTM:** test whether the model can estimate ratings without seeing the rest of the game.
-- **Training and validation loss:** the paper does not report these, so we track them to check for overfitting. We may then adjust the CNN (number of layers, kernel size, padding).
-- **Per-move evaluation:** correlate the model's predicted rating change after each move with Stockfish's evaluation of the position, to test whether the per-move estimates are reliable.
-- **LLM comparison:** prompt GPT-6 Luna through the OpenAI API to rate games, at an estimated cost of about $8 per 100,000 games.
 - **Keras:** translate the original PyTorch code to Keras.
+- **Unidirectional LSTM:** test whether the model can estimate ratings without seeing the remainder of the game.
+- **Training and validation loss:** the paper does not report these, so we track them to check for overfitting. If we find overfitting, we may adjust the CNN (number of layers, kernel size, padding).
+(- **Per-move evaluation:** correlate the model's predicted rating change after each move with Stockfish's evaluation of the position, to test whether the per-move estimates are reliable.)
+(- **LLM comparison:** prompt GPT-6 Luna through the OpenAI API to rate games, at an estimated cost of about $8 per 100,000 games.)
 
 ## Repository layout
 
