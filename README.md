@@ -1,4 +1,4 @@
-# DLiP-Project1 — Pokey Elbows
+# DLiP Project — Pokey Elbows
 
 **Team:** Leo Liu, David Cleve
 
