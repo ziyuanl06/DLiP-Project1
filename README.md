@@ -29,8 +29,8 @@ The original code stores each game as its own pickle file, about 253 GB in total
 - **Keras:** translate the original PyTorch code to Keras.
 - **Unidirectional LSTM:** test whether the model can estimate ratings without seeing the remainder of the game.
 - **Training and validation loss:** the paper does not report these, so we track them to check for overfitting. If we find overfitting, we may adjust the CNN (number of layers, kernel size, padding).
-(- **Per-move evaluation:** correlate the model's predicted rating change after each move with Stockfish's evaluation of the position, to test whether the per-move estimates are reliable.)
-(- **LLM comparison:** prompt GPT-6 Luna through the OpenAI API to rate games, at an estimated cost of about $8 per 100,000 games.)
+- (**Per-move evaluation:** correlate the model's predicted rating change after each move with Stockfish's evaluation of the position, to test whether the per-move estimates are reliable.)
+- (**LLM comparison:** prompt GPT-6 Luna through the OpenAI API to rate games, at an estimated cost of about $8 per 100,000 games.)
 
 ## Repository layout
 
