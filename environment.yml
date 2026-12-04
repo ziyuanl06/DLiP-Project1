@@ -14,8 +14,6 @@ dependencies:
   - scikit-learn=1.3.2
   - pytorch
   - pyarrow
-  - tensorflow
-  - keras
   - pip:
       - chess==1.10.0
-      - tensorflow
+      - tensorflow==2.18.*   # last release that supports numpy<2 (needed by scikit-learn 1.3.2)
