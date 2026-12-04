@@ -1,0 +1,20 @@
+{
+  "seed": 42,
+  "replication_name": "v1",
+  "dataset_version": "2026-09_2026-10",
+  "replication_dt": "2026-12-04_13-51-15",
+  "data": {
+    "compact_dir": "/Users/Shared/DLiP/data/compact_games",
+    "split_file": "split_assignments.parquet",
+    "src_dir": "/Users/zyliu1010/Documents/GitHub/DLiP-Project1/notebooks/src"
+  },
+  "training": {
+    "batch_size": null,
+    "epochs": null,
+    "learning_rate": null
+  },
+  "validation": {
+    "monitor": null,
+    "early_stopping": null
+  }
+}
