@@ -1,12 +1,33 @@
 {
   "seed": 2303,
   "replication_name": "replication_trial",
-  "replication_dt": "2026-12-04_18-05-03",
+  "replication_dt": "2026-12-05_22-06-16",
   "data": {
     "compact_dir": "/Users/Shared/DLiP/data/compact_games",
     "split_file": "split_assignments.parquet",
-    "src_dir": "/Users/david/Documents/GitHub/DLiP-Project1/src"
+    "src_dir": "/Users/zyliu1010/Documents/GitHub/DLiP-Project1/src"
   },
+  "model": {
+    "conv_filters": 32,
+    "lstm_layers": 3,
+    "lstm_h": 64,
+    "fc1_h": 32,
+    "bidirectional": true,
+    "max_moves": 100,
+    "normalization": {
+      "ratings_mean": 1605,
+      "ratings_std": 423,
+      "clock_mean": 259.5,
+      "clock_std": 320.6
+    },
+    "clock": true
+  },
+  "trial_size": {
+    "train": null,
+    "val": null,
+    "test": null
+  },
+  "machine": "studio",
   "training": {
     "batch_size": 32,
     "epochs": 50,
@@ -14,16 +35,17 @@
     "weight_decay": 1e-05,
     "optimizer": "adam",
     "dropout": 0.5,
-    "loss": [
-      "mae",
-      "mse"
-    ]
+    "loss": "mae"
   },
   "validation": {
     "frequency": "epoch",
     "batch_size": 8192,
     "monitor": "val_loss",
     "mode": "min",
+    "early_stopping": {
+      "min_delta": 1.0,
+      "patience": 10
+    },
     "lr_schedule": {
       "type": "ReduceLROnPlateau",
       "patience": 5,
@@ -35,8 +57,8 @@
     }
   },
   "output": {
-    "runs_dir": "/Users/david/Documents/GitHub/DLiP-Project1/runs",
-    "results_dir": "/Users/david/Documents/GitHub/DLiP-Project1/results/replication_trial",
-    "run_dir": "/Users/david/Documents/GitHub/DLiP-Project1/runs/replication_trial_2026-12-04_18-05-03"
+    "runs_dir": "/Users/Shared/DLiP/runs",
+    "results_dir": "/Users/zyliu1010/Documents/GitHub/DLiP-Project1/results/replication_trial",
+    "run_dir": "/Users/Shared/DLiP/runs/replication_trial_2026-12-05_22-06-16"
   }
 }
