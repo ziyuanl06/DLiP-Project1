@@ -40,7 +40,7 @@ uv pip install -q \
     "keras==3.8.0" \
     "numpy==1.26.4" \
     "pandas>=2.2" \
-    "pyarrow"
+    "pyarrow==25.0.1"        # pyarrow 26+ needs NumPy 2; 25.0.1 is the Studio version
 
 # Shared GPU: TensorFlow must not reserve the whole card, only what it needs.
 grep -q TF_FORCE_GPU_ALLOW_GROWTH "$VENV/bin/activate" || echo 'export TF_FORCE_GPU_ALLOW_GROWTH=true' >> "$VENV/bin/activate"

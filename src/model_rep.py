@@ -7,7 +7,8 @@ Keras settings that differ from the defaults: notebook Section 2.5.
 Steps (one function or layer each):
     l2_regularizer      L2 = weight_decay / 2 on every weight
     build_cnn       5a  CNN for one board: 4 x (Conv, BN, LeakyReLU), AvgPool after the first three
-    encode_moves    5b  CNN on every ply (TimeDistributed), Dropout, add the clock -> 257 per ply
+    encode_moves    5b  CNN on all plies at once (MergePlies / SplitPlies), Dropout, add the clock
+                        -> 257 per ply
     LengthsToMask   5c  layer: lengths (B,) -> mask (B, T)
     lstm_stack      5c  3 x Bidirectional LSTM, each given the mask explicitly
     TakeAtLength    5d  layer: output at position lengths - 1 of every game
@@ -111,8 +112,46 @@ def build_cnn(cfg, regularizer=None):
 
 # --- 5b CNN on every ply + clock -----------------------------------------------------------
 
+@keras.saving.register_keras_serializable(package="model_rep")
+class MergePlies(layers.Layer):
+    """(B, T, 8, 8, 12) -> (B*T, 8, 8, 12): all boards of the batch in one stack.
+
+    As in the original (positions.view(-1, 12, 8, 8)), so the CNN runs once over all B*T boards,
+    padding included, and BatchNorm computes its statistics over all of them.
+    """
+
+    def call(self, boards):
+        return ops.reshape(boards, (-1,) + tuple(boards.shape[2:]))
+
+    def compute_output_shape(self, input_shape):
+        B, T = input_shape[:2]
+        return (None if B is None or T is None else B * T,) + tuple(input_shape[2:])
+
+
+@keras.saving.register_keras_serializable(package="model_rep")
+class SplitPlies(layers.Layer):
+    """(B*T, F) features + the boards (B, T, ...) -> (B, T, F). Undoes MergePlies.
+
+    B and T are taken from the boards, so this works for any batch size and padded length.
+    """
+
+    def call(self, features, boards):
+        shape = ops.shape(boards)
+        return ops.reshape(features, (shape[0], shape[1], features.shape[-1]))
+
+    def compute_output_shape(self, features_shape, boards_shape):
+        return (boards_shape[0], boards_shape[1], features_shape[-1])
+
+
 def encode_moves(boards, clocks, cnn, dropout):
     """Apply the CNN to every ply, then Dropout, then add the clock.
+
+    The CNN runs once over all B*T boards of the batch (MergePlies -> cnn -> SplitPlies), as in
+    the original. Not with keras.layers.TimeDistributed: with a fixed T, Keras 3.8 runs it as a
+    Python loop that calls the CNN once per ply position. In training, BatchNorm then normalizes
+    each ply position with the statistics of only B boards, and its running averages are updated
+    T times per step, so they end up describing the last ply positions (mostly padding).
+    That made prediction mode much worse than training mode (found 2026-12-06, Section 6.2).
 
     The dropout comes before the concatenation, as in the original, so the clock is never
     dropped. Order: CNN features first, then the clock (feature 256 = clock).
@@ -124,10 +163,12 @@ def encode_moves(boards, clocks, cnn, dropout):
         dropout: CONFIG["training"]["dropout"] (0.5).
 
     Returns:
-        Keras tensor (B, T, 257). No new parameters. The TimeDistributed layer is named
-        "cnn_per_ply", so the CNN can be found with model.get_layer("cnn_per_ply").layer.
+        Keras tensor (B, T, 257). No new parameters. The CNN keeps its name "cnn", so it can be
+        found with model.get_layer("cnn").
     """
-    h = layers.TimeDistributed(cnn, name="cnn_per_ply")(boards)
+    h = MergePlies(name="merge_plies")(boards)             # (B*T, 8, 8, 12)
+    h = cnn(h)                                             # (B*T, 256)
+    h = SplitPlies(name="split_plies")(h, boards)          # (B, T, 256)
     h = layers.Dropout(dropout)(h)
     return layers.Concatenate()([h, clocks])
 
@@ -255,10 +296,10 @@ def build_model(cfg, name="ratingnet"):
 # --- Layer table ---------------------------------------------------------------------------
 
 def layer_table(model):
-    """All layers of the model in one table, with the CNN inside TimeDistributed opened up.
+    """All layers of the model in one table, with the CNN opened up.
 
-    model.summary() shows the CNN as a single TimeDistributed row; here each of its layers gets
-    its own row, with the time axis added to the shape. B = batch, T = plies in the batch.
+    model.summary() shows the CNN as a single row; here each of its layers gets its own row.
+    B = batch, T = plies in the batch; the CNN works on all B*T boards at once ("B*T").
 
     Args:
         model: output of build_model().
@@ -268,18 +309,19 @@ def layer_table(model):
     """
     import pandas as pd
 
-    def shape(s, time_axis=False):
-        dims = ["B"] + (["T"] if time_axis else []) + ["T" if d is None else str(d) for d in s[1:]]
+    def shape(s, merged=False):
+        dims = ["B*T" if merged else "B"] + ["T" if d is None else str(d) for d in s[1:]]
         return "(" + ", ".join(dims) + ("," if len(dims) == 1 else "") + ")"
 
     rows = []
     for layer in model.layers:
-        if isinstance(layer, layers.TimeDistributed):
-            for inner in layer.layer.layers:          # the CNN, applied to every ply
+        if isinstance(layer, keras.Sequential):       # the CNN, on all B*T boards at once
+            for inner in layer.layers:
                 rows.append([f"{layer.name} / {inner.name}", type(inner).__name__,
-                             shape(inner.output.shape, time_axis=True), inner.count_params()])
+                             shape(inner.output.shape, merged=True), inner.count_params()])
         else:
-            rows.append([layer.name, type(layer).__name__, shape(layer.output.shape),
+            rows.append([layer.name, type(layer).__name__,
+                         shape(layer.output.shape, merged=isinstance(layer, MergePlies)),
                          layer.count_params()])
     table = pd.DataFrame(rows, columns=["Layer", "Type", "Output shape", "Params"])
     total = pd.DataFrame([["Total", "", "", table["Params"].sum()]], columns=table.columns)

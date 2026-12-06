@@ -15,8 +15,8 @@
 #     POD_PORT=12345 bash scripts/sync_runs.sh
 set -uo pipefail
 
-POD_HOST="${POD_HOST:-ubuntu@117.55.199.86}"
-POD_PORT="${POD_PORT:-31172}"
+POD_HOST="${POD_HOST:-ubuntu@117.18.102.45}"
+POD_PORT="${POD_PORT:-31045}"
 POD_RUNS="${POD_RUNS:-runs/}"                       # ~/runs/ on the pod
 LOCAL_RUNS="${LOCAL_RUNS:-/Users/Shared/DLiP/runs/}"
 INTERVAL="${INTERVAL:-1800}"                        # seconds between copies
