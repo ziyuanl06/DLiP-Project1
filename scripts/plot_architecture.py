@@ -55,7 +55,7 @@ def side(y, text):
 
 
 # Column header
-ax.text(BOX_X + BOX_W + 0.25, 12.95, "parameters", ha="left", fontsize=9, color=MUTED, style="italic")
+ax.text(BOX_X + BOX_W + 0.25, 12.95, "parameters (PyTorch)", ha="left", fontsize=9, color=MUTED, style="italic")
 ax.text(CX, 13.15, "RatingNet (ChessEloPredictor)", ha="center", fontsize=14, weight="bold")
 
 # ---- Input -------------------------------------------------------------
@@ -125,11 +125,11 @@ box(y, "Take the output at the last real move", "index lengths − 1 for each ga
 arrow(y - BOX_H / 2, y - 1.05 + BOX_H / 2, label="[B, 2]")
 
 y -= 1.05
-box(y, "Predicted White Elo and Black Elo", "standardized; × 366 + 1514 gives Elo.  Loss: L1 (MAE in Elo)", C_OUT)
+box(y, "Predicted White Elo and Black Elo", "standardized; × 423 + 1605 gives Elo (our data).  Loss: L1 (MAE in Elo)", C_OUT)
 
 # Footer
 ax.text(CX, y - 0.85,
-        "B = batch size, T = moves in the game (padded within a batch).  Total parameters: 760,194.",
+        "B = batch size, T = moves in the game (padded within a batch).  Total parameters: 760,194 (PyTorch; Keras counts 759,618, see Section 2.1).",
         ha="center", fontsize=9, color=MUTED)
 
 OUT.parent.mkdir(parents=True, exist_ok=True)
