@@ -257,10 +257,14 @@ def load_split_ids(cfg, trial=False):
 
 def main():
     """python src/train_rep.py --config PATH [--no-clock] [--trial] [--epochs N] [--workers N]
+                               [--data-dir DIR] [--runs-dir DIR]
 
     Loads the config, the compact data (mmap) and the split, makes a new run folder
     (<replication_name>_clock_<datetime> or ..._noclock_...) and calls train(). Prints the run
     folder at the start, so it can be written into the run log (6.4).
+
+    --data-dir and --runs-dir replace the Mac paths in the config, so the same config file
+    works on the GPU pod (Linux), e.g. --data-dir /workspace/data/compact_games.
     """
     # 1. Read the command-line options
     parser = argparse.ArgumentParser(description="Train RatingNet (Keras replication).")
@@ -269,12 +273,18 @@ def main():
     parser.add_argument("--trial", action="store_true", help="use CONFIG['trial_size'] games")
     parser.add_argument("--epochs", type=int, default=None, help="override the number of epochs")
     parser.add_argument("--workers", type=int, default=1, help="processes that build batches")
+    parser.add_argument("--data-dir", default=None, help="override cfg['data']['compact_dir']")
+    parser.add_argument("--runs-dir", default=None, help="override cfg['output']['runs_dir']")
     args = parser.parse_args()
 
     # 2. Settings
     cfg = load_config(args.config)
     if args.epochs is not None:
         cfg["training"]["epochs"] = args.epochs
+    if args.data_dir is not None:
+        cfg["data"]["compact_dir"] = Path(args.data_dir)
+    if args.runs_dir is not None:
+        cfg["output"]["runs_dir"] = Path(args.runs_dir)
     use_clock = not args.no_clock
 
     # 3. Data and split
