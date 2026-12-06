@@ -32,7 +32,8 @@ Batch format (what the model in model_rep.py expects):
          "clocks":  (B, T, 1)        float32   standardized, 0 after the end of a game
          "lengths": (B,)             int32     number of real plies (<= max_moves)}
     y = (B, 2) float32                         standardized (White, Black) rating
-    T = longest game in the batch (at most max_moves), like pad_sequence in collate_fn.
+    T = max_moves (100) in every batch from GameDataset: fixed, because model.fit fixes the
+    batch shape from the first batches (see make_batch). make_batch alone pads to the longest game.
 """
 import numpy as np
 import keras
@@ -171,11 +172,18 @@ def load_game(data, game_id, cfg, use_clock=True):
 
 # --- 4d Batch ---------------------------------------------------------------------
 
-def make_batch(games):
-    """Several games -> one batch, padded with zeros to the longest game (like collate_fn).
+def make_batch(games, pad_to=None):
+    """Several games -> one batch, padded with zeros to pad_to plies, or to the longest game.
 
     Args:
         games: list of load_game() outputs, one (boards, clocks, target) tuple per game.
+        pad_to: length T of every batch (GameDataset passes max_moves = 100). None: T = longest
+            game in the batch, as pad_sequence in collate_fn.
+
+    Why a fixed length: model.fit (TensorFlow backend) takes the batch shape from the first
+    batches. If those have T = 100, a later batch with only shorter games (about 2 % of batches
+    of 32: 88 % of games are shorter than 100 plies) stops training with a TypeError. The extra
+    padding is masked, so the predictions are the same (Section 5.2).
 
     Returns:
         (x, y) in the batch format at the top of this file:
@@ -183,11 +191,13 @@ def make_batch(games):
         Each game fills its row from the start; the positions after its length stay 0.
 
     Tested: games 0, 1, 2 -> T = 79, lengths [42 31 79]; content unchanged, zeros after the end.
+    With pad_to=100 -> T = 100, same content. fit on 200 games with a last batch of shorter
+    games runs (failed before with the longest-game padding).
     """
     move_ls = [len(game[0]) for game in games]
     move_ls = np.array(move_ls, dtype=np.int32)
 
-    T = int(move_ls.max())
+    T = int(move_ls.max()) if pad_to is None else pad_to
     B = len(move_ls)
     boards_arr  = np.zeros([B, T, 8, 8, 12], dtype = np.float32)
     clocks_arr  = np.zeros([B, T, 1], dtype = np.float32)
@@ -223,6 +233,7 @@ class GameDataset(keras.utils.PyDataset):
 
     Tested: 100 games -> 4 batches (last one 4 games); all 864,000 train games -> 27,000;
     each game once per epoch; same seed -> same order; model.fit runs; ~9 ms per batch of 32.
+    Every batch is padded to max_moves (T = 100), see make_batch.
     """
 
     def __init__(self, data, game_ids, cfg, batch_size, use_clock=True, shuffle=False, **kwargs):
@@ -248,7 +259,7 @@ class GameDataset(keras.utils.PyDataset):
         start = idx * self.batch_size
         batch_ids = self.game_ids[start : start + self.batch_size]
         games = [load_game(self.data, one_game, self.cfg, self.use_clock) for one_game in batch_ids]
-        return make_batch(games)
+        return make_batch(games, pad_to=self.cfg["model"]["max_moves"])
 
     def on_epoch_end(self):
         """Shuffle the game IDs again for the next epoch (training only)."""

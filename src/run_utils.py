@@ -36,16 +36,19 @@ def make_callbacks(run_dir, cfg):
     """Keras callbacks that write checkpoints, history and TensorBoard logs into the run folder."""
     run_dir = Path(run_dir or cfg["output"]["run_dir"])
     val = cfg["validation"]
+    # Order matters: callbacks share one logs dict and run in list order. ReduceLROnPlateau adds
+    # "learning_rate" (the rate used in this epoch, before any reduction), so it comes before
+    # CSVLogger, which writes the logs to history.csv.
     callbacks = [
+        keras.callbacks.ReduceLROnPlateau(monitor=val["monitor"], mode=val["mode"],
+                                          patience=val["lr_schedule"]["patience"],
+                                          factor=val["lr_schedule"]["factor"]),
         keras.callbacks.ModelCheckpoint(str(run_dir / "checkpoints" / "best.keras"),
                                         monitor=val["monitor"], mode=val["mode"],
                                         save_best_only=val["checkpoint"]["save_best_only"]),
         keras.callbacks.ModelCheckpoint(str(run_dir / "checkpoints" / "last.keras")),
         keras.callbacks.CSVLogger(str(run_dir / "history.csv")),
         keras.callbacks.TensorBoard(log_dir=str(run_dir / "tensorboard")),
-        keras.callbacks.ReduceLROnPlateau(monitor=val["monitor"], mode=val["mode"],
-                                          patience=val["lr_schedule"]["patience"],
-                                          factor=val["lr_schedule"]["factor"]),
     ]
     if val.get("early_stopping"):
         callbacks.append(keras.callbacks.EarlyStopping(monitor=val["monitor"], mode=val["mode"],

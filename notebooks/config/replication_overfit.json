@@ -1,0 +1,64 @@
+{
+  "seed": 2303,
+  "replication_name": "overfit",
+  "replication_dt": "2026-12-06_16-19-13",
+  "data": {
+    "compact_dir": "/Users/Shared/DLiP/data/compact_games",
+    "split_file": "split_assignments.parquet",
+    "src_dir": "/Users/zyliu1010/Documents/GitHub/DLiP-Project1/src"
+  },
+  "model": {
+    "conv_filters": 32,
+    "lstm_layers": 3,
+    "lstm_h": 64,
+    "fc1_h": 32,
+    "bidirectional": true,
+    "max_moves": 100,
+    "normalization": {
+      "ratings_mean": 1605,
+      "ratings_std": 423,
+      "clock_mean": 259.5,
+      "clock_std": 320.6
+    },
+    "clock": true
+  },
+  "trial_size": {
+    "train": null,
+    "val": null,
+    "test": null
+  },
+  "machine": "studio",
+  "training": {
+    "batch_size": 32,
+    "epochs": 50,
+    "learning_rate": 0.0001,
+    "weight_decay": 1e-05,
+    "optimizer": "adam",
+    "dropout": 0.5,
+    "loss": "mae"
+  },
+  "validation": {
+    "frequency": "epoch",
+    "batch_size": 8192,
+    "monitor": "val_loss",
+    "mode": "min",
+    "early_stopping": {
+      "min_delta": 1.0,
+      "patience": 10
+    },
+    "lr_schedule": {
+      "type": "ReduceLROnPlateau",
+      "patience": 5,
+      "factor": 0.5
+    },
+    "checkpoint": {
+      "save_best_only": true,
+      "restore_best_for_test": true
+    }
+  },
+  "output": {
+    "runs_dir": "/Users/Shared/DLiP/runs",
+    "results_dir": "/Users/zyliu1010/Documents/GitHub/DLiP-Project1/results/overfit",
+    "run_dir": "/Users/Shared/DLiP/runs/overfit_2026-12-06_16-19-13"
+  }
+}
