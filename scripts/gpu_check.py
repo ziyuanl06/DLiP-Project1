@@ -1,9 +1,9 @@
 """Checks the Keras model on the GPU before the full runs (Section 6.3).
 
 Run ON THE POD, after scripts/setup_gpu.sh, from the repo folder:
-    source /workspace/venv/bin/activate
+    source ~/venv/bin/activate
     python scripts/gpu_check.py --config notebooks/config/replication_trial_run_1.json \
-                                --data-dir /workspace/data/compact_games
+                                --data-dir ~/data/compact_games
 
 On the GPU the LSTM layers run NVIDIA's cuDNN implementation instead of the CPU code, so the
 checks from Section 5.2 are repeated here, above all the padding check. Plus:

@@ -264,7 +264,7 @@ def main():
     folder at the start, so it can be written into the run log (6.4).
 
     --data-dir and --runs-dir replace the Mac paths in the config, so the same config file
-    works on the GPU pod (Linux), e.g. --data-dir /workspace/data/compact_games.
+    works on the GPU pod (Linux), e.g. --data-dir ~/data/compact_games.
     """
     # 1. Read the command-line options
     parser = argparse.ArgumentParser(description="Train RatingNet (Keras replication).")
