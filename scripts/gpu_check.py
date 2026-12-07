@@ -122,7 +122,21 @@ def main():
     same = np.allclose(compiled(reloaded, "/GPU:0")(x), out_gpu)
     results.append(check("save / load", same, "identical predictions" if same else "different"))
 
-    # 6. Speed: building a batch (CPU) and one compiled forward pass (GPU)
+    # 6. One validation batch with the config's validation batch size. The CNN gets
+    #    batch size x T boards in one pass; 8192 games (819,200 boards) made cuDNN's pooling fail
+    #    at the end of epoch 1 of the first full runs (2026-12-06), so check it here.
+    val_bs = cfg["validation"]["batch_size"]
+    val_ds = load_data.make_datasets(data, {"val": ids["val"][:val_bs]}, cfg)["val"]
+    xv, _ = val_ds[0]
+    try:
+        n_val = predict_gpu(xv).shape[0]
+        results.append(check("validation batch", n_val == val_bs,
+                             f"{val_bs} games x {xv['boards'].shape[1]} plies in one pass"))
+    except Exception as e:                              # e.g. CUDNN_STATUS_NOT_SUPPORTED
+        results.append(check("validation batch", False,
+                             f"{val_bs} games failed ({type(e).__name__}): lower validation batch_size"))
+
+    # 7. Speed: building a batch (CPU) and one compiled forward pass (GPU)
     t0 = time.time()
     for k in range(1, 51):
         ds[k]

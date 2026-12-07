@@ -32,10 +32,33 @@ def time_category(time_control):
     return "classical"
 
 
-def make_callbacks(run_dir, cfg):
-    """Keras callbacks that write checkpoints, history and TensorBoard logs into the run folder."""
+def _restore_after_reset(callback, **state):
+    """Set callback attributes again after the callback's own on_train_begin() has reset them.
+
+    Used when a run is resumed: ReduceLROnPlateau and EarlyStopping reset their "best" value and
+    waiting counter at the start of fit(), so they would forget the epochs before the restart.
+    """
+    reset = callback.on_train_begin
+
+    def on_train_begin(logs=None):
+        reset(logs)
+        for name, value in state.items():
+            setattr(callback, name, value)
+
+    callback.on_train_begin = on_train_begin
+    return callback
+
+
+def make_callbacks(run_dir, cfg, resume=None):
+    """Keras callbacks that write checkpoints, history and TensorBoard logs into the run folder.
+
+    resume: None for a new run; for a resumed run, the state from train_rep.resume_state()
+    (best value so far and the waiting counters), so the stopping rule, the LR schedule and
+    best.keras continue as if the run had not stopped, and history.csv is appended to.
+    """
     run_dir = Path(run_dir or cfg["output"]["run_dir"])
     val = cfg["validation"]
+    resume = resume or {}
     # Order matters: callbacks share one logs dict and run in list order. ReduceLROnPlateau adds
     # "learning_rate" (the rate used in this epoch, before any reduction), so it comes before
     # CSVLogger, which writes the logs to history.csv.
@@ -45,14 +68,19 @@ def make_callbacks(run_dir, cfg):
                                           factor=val["lr_schedule"]["factor"]),
         keras.callbacks.ModelCheckpoint(str(run_dir / "checkpoints" / "best.keras"),
                                         monitor=val["monitor"], mode=val["mode"],
-                                        save_best_only=val["checkpoint"]["save_best_only"]),
+                                        save_best_only=val["checkpoint"]["save_best_only"],
+                                        initial_value_threshold=resume.get("best")),
         keras.callbacks.ModelCheckpoint(str(run_dir / "checkpoints" / "last.keras")),
-        keras.callbacks.CSVLogger(str(run_dir / "history.csv")),
+        keras.callbacks.CSVLogger(str(run_dir / "history.csv"), append=bool(resume)),
         keras.callbacks.TensorBoard(log_dir=str(run_dir / "tensorboard")),
     ]
     if val.get("early_stopping"):
         callbacks.append(keras.callbacks.EarlyStopping(monitor=val["monitor"], mode=val["mode"],
                                                        **val["early_stopping"]))
+    if resume:
+        _restore_after_reset(callbacks[0], best=resume["lr_best"], wait=resume["lr_wait"])
+        if val.get("early_stopping"):
+            _restore_after_reset(callbacks[-1], best=resume["es_best"], wait=resume["es_wait"])
     return callbacks
 
 

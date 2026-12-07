@@ -9,9 +9,9 @@ POD_HOST="${POD_HOST:-ubuntu@117.18.102.45}"
 POD_PORT="${POD_PORT:-31045}"
 
 ssh -p "$POD_PORT" -o ConnectTimeout=20 -o BatchMode=yes "$POD_HOST" 'bash -s' <<'EOF'
-echo "pod time: $(date -u '+%Y-%m-%d %H:%M') UTC | tmux: $(tmux ls 2>/dev/null | cut -d: -f1 | tr '\n' ' ')"
+echo "pod time: $(date -u '+%Y-%m-%d %H:%M') UTC | training processes running: $(pgrep -fc 'python -u src/train_rep.py')"
 nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader 2>/dev/null | sed 's/^/GPU: /'
-for log in ~/logs/*.log; do
+for log in ~/logs/clock.log ~/logs/noclock.log; do
     name=$(basename "$log" .log)
     run=$(grep -a -m1 "Run folder" "$log" | awk '{print $3}')
     echo

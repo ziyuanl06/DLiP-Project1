@@ -39,7 +39,7 @@
   },
   "validation": {
     "frequency": "epoch",
-    "batch_size": 8192,
+    "batch_size": 512,
     "monitor": "val_mae_elo",
     "mode": "min",
     "early_stopping": {
