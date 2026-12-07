@@ -66,6 +66,35 @@ def prefix_predictions(model, data, game_ids, cfg, use_clock=True, batch_size=51
     return df.sort_values(["game_id", "ply"], ignore_index=True)
 
 
+def add_evals(df, data, clip=10.0):
+    """Add the engine evaluation and the loss of the move at each ply to prefix_predictions output.
+
+    data["evals"] holds one evaluation per ply, in pawns from White's point of view, after the
+    ply (as stored by the authors' format_data.py: mates as +-200, the final ply as +-300 / 0).
+
+    New columns:
+        eval:      evaluation after ply t, clipped to +-clip pawns (so mates don't dominate);
+                   NaN at the final ply of a game (its +-300 / 0 is the result, not an eval).
+        mover:     "white" (odd plies) or "black" (even plies).
+        move_loss: how much the move at ply t lost for the player who made it, in pawns, >= 0:
+                   eval before - eval after for White, the reverse for Black; 0 if the move
+                   kept or improved the evaluation. The eval before ply 1 is taken as 0.
+                   NaN where an eval is missing (the final ply).
+    """
+    offsets = data["offsets"]
+    rows = offsets[df["game_id"].to_numpy()] + df["ply"].to_numpy() - 1
+    ev = np.clip(data["evals"][rows].astype(float), -clip, clip)
+    is_last = df["ply"].to_numpy() == (offsets[df["game_id"].to_numpy() + 1] - offsets[df["game_id"].to_numpy()])
+    ev[is_last] = np.nan
+    df = df.assign(eval=ev, mover=np.where(df["ply"] % 2 == 1, "white", "black"))
+    df = df.sort_values(["clock", "game_id", "ply"], ignore_index=True)
+    before = df.groupby(["clock", "game_id"])["eval"].shift(1)
+    before[df["ply"] == 1] = 0.0
+    change = df["eval"] - before                                 # + = good for White
+    loss = np.where(df["mover"] == "white", -change, change)
+    return df.assign(move_loss=np.clip(loss, 0, None))
+
+
 def error_by_ply(df, min_plies=None):
     """Errors per ply, over all players (White and Black together for the MAE).
 
