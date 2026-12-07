@@ -171,7 +171,38 @@ def new_run_dir(cfg):
     return run_dir
 
 
-def train(cfg, data, split_ids, use_clock=True, run_dir=None, **dataset_kwargs):
+def resume_state(run_dir, cfg):
+    """State of a stopped run, rebuilt from its history.csv, to continue it (--resume).
+
+    Replays the rules of ReduceLROnPlateau (Keras default min_delta 1e-4, no cooldown) and
+    EarlyStopping (min_delta from the config) over the finished epochs.
+
+    Returns:
+        dict with initial_epoch (number of finished epochs), best (lowest monitored value, for
+        best.keras), lr_best / lr_wait and es_best / es_wait (the two callbacks' state).
+    """
+    val = cfg["validation"]
+    history = pd.read_csv(Path(run_dir) / "history.csv")
+    values = history[val["monitor"]].to_numpy()
+    lr_best, lr_wait = float("inf"), 0
+    es_best, es_wait = None, 0
+    es_delta = val["early_stopping"]["min_delta"] if val.get("early_stopping") else 0.0
+    for v in values:
+        if v < lr_best - 1e-4:
+            lr_best, lr_wait = v, 0
+        else:
+            lr_wait += 1
+            if lr_wait >= val["lr_schedule"]["patience"]:
+                lr_wait = 0                                # the learning rate was reduced here
+        es_wait += 1
+        if es_best is None or v + es_delta < es_best:     # at least min_delta better (Keras flips its sign)
+            es_best, es_wait = v, 0
+    return {"initial_epoch": len(values), "best": float(values.min()),
+            "lr_best": float(lr_best), "lr_wait": lr_wait,
+            "es_best": None if es_best is None else float(es_best), "es_wait": es_wait}
+
+
+def train(cfg, data, split_ids, use_clock=True, run_dir=None, resume=False, **dataset_kwargs):
     """Train one model from scratch: the trial (notebook) and the full runs (main) use this.
 
     Args:
@@ -180,6 +211,8 @@ def train(cfg, data, split_ids, use_clock=True, run_dir=None, **dataset_kwargs):
         split_ids: {"train": ids, "val": ids, ...} ("test" is not used here).
         use_clock: False for the no-clock model (clocks all 0).
         run_dir: run folder (must contain checkpoints/); default cfg["output"]["run_dir"].
+        resume: True to continue a stopped run in run_dir from checkpoints/last.keras (weights
+            and optimizer state) and its history.csv (epoch count, stopping-rule state).
         **dataset_kwargs: passed to make_datasets, e.g. workers=4.
 
     Returns:
@@ -188,26 +221,41 @@ def train(cfg, data, split_ids, use_clock=True, run_dir=None, **dataset_kwargs):
     """
     run_dir = Path(run_dir or cfg["output"]["run_dir"])
 
-    # 1. Seed: same random start on both machines
-    keras.utils.set_random_seed(cfg["seed"])
+    state = resume_state(run_dir, cfg) if resume else None
 
-    # 2. Model
-    model = compile_model(model_rep.build_model(cfg), cfg)
+    # 1. Seed: same random start on both machines. When resuming, a different seed per restart
+    #    epoch, so the training games are not shuffled in the same order as in epoch 1 again.
+    keras.utils.set_random_seed(cfg["seed"] + (state["initial_epoch"] if state else 0))
+
+    # 2. Model: new, or the stopped run's last model (weights and optimizer state)
+    if state:
+        model = keras.models.load_model(run_dir / "checkpoints" / "last.keras")
+        print(f"Resuming after epoch {state['initial_epoch']}: best {state['best']:.2f}, "
+              f"LR waiting {state['lr_wait']}, early stopping waiting {state['es_wait']}", flush=True)
+    else:
+        model = compile_model(model_rep.build_model(cfg), cfg)
 
     # 3. Datasets (train and val only)
     datasets = load_data.make_datasets(data, {"train": split_ids["train"], "val": split_ids["val"]},
                                        cfg, use_clock, **dataset_kwargs)
 
-    # 4. Save the config of this run (with use_clock, so you can see later which model it was)
-    with open(run_dir / "config.json", "w") as f:
-        json.dump({**cfg, "use_clock": use_clock}, f, indent=2, default=str)
+    # 4. Save the config of this run (with use_clock, so you can see later which model it was);
+    #    a resumed run keeps its config and notes the restart
+    if state:
+        with open(run_dir / "resumes.txt", "a") as f:
+            f.write(f"{datetime.datetime.now():%Y-%m-%d %H:%M:%S} resumed after epoch "
+                    f"{state['initial_epoch']}: {state}\n")
+    else:
+        with open(run_dir / "config.json", "w") as f:
+            json.dump({**cfg, "use_clock": use_clock}, f, indent=2, default=str)
 
     # 5. Callbacks: EpochTimer first
-    callbacks = [EpochTimer()] + run_utils.make_callbacks(run_dir, cfg)
+    callbacks = [EpochTimer()] + run_utils.make_callbacks(run_dir, cfg, resume=state)
 
     # 6. Train
     history = model.fit(datasets["train"], validation_data=datasets["val"],
-                        epochs=cfg["training"]["epochs"], callbacks=callbacks)
+                        epochs=cfg["training"]["epochs"], callbacks=callbacks,
+                        initial_epoch=state["initial_epoch"] if state else 0)
     return model, history
 
 
@@ -264,41 +312,53 @@ def main():
     folder at the start, so it can be written into the run log (6.4).
 
     --data-dir and --runs-dir replace the Mac paths in the config, so the same config file
-    works on the GPU pod (Linux), e.g. --data-dir /workspace/data/compact_games.
+    works on the GPU pod (Linux), e.g. --data-dir ~/data/compact_games.
     """
     # 1. Read the command-line options
     parser = argparse.ArgumentParser(description="Train RatingNet (Keras replication).")
-    parser.add_argument("--config", required=True, help="CONFIG JSON from notebooks/config/")
+    parser.add_argument("--config", help="CONFIG JSON from notebooks/config/ (not with --resume)")
     parser.add_argument("--no-clock", action="store_true", help="no-clock model (all clocks 0)")
     parser.add_argument("--trial", action="store_true", help="use CONFIG['trial_size'] games")
     parser.add_argument("--epochs", type=int, default=None, help="override the number of epochs")
     parser.add_argument("--workers", type=int, default=1, help="processes that build batches")
     parser.add_argument("--data-dir", default=None, help="override cfg['data']['compact_dir']")
     parser.add_argument("--runs-dir", default=None, help="override cfg['output']['runs_dir']")
+    parser.add_argument("--resume", default=None, metavar="RUN_DIR",
+                        help="continue a stopped run (its config.json, last.keras, history.csv)")
     args = parser.parse_args()
 
-    # 2. Settings
-    cfg = load_config(args.config)
+    # 2. Settings (a resumed run uses its own config.json, incl. clock / no-clock)
+    if args.resume:
+        cfg = load_config(Path(args.resume) / "config.json")
+        use_clock = cfg.pop("use_clock")
+    elif args.config:
+        cfg = load_config(args.config)
+        use_clock = not args.no_clock
+    else:
+        parser.error("--config is required (or --resume RUN_DIR)")
     if args.epochs is not None:
         cfg["training"]["epochs"] = args.epochs
     if args.data_dir is not None:
         cfg["data"]["compact_dir"] = Path(args.data_dir)
     if args.runs_dir is not None:
         cfg["output"]["runs_dir"] = Path(args.runs_dir)
-    use_clock = not args.no_clock
 
     # 3. Data and split
     data = load_compact(cfg["data"]["compact_dir"], mmap=True)
     split_ids = load_split_ids(cfg, trial=args.trial)
 
-    # 4. New run folder (clock / no-clock in the name, so the two runs are easy to tell apart)
-    cfg["replication_name"] = f"{cfg['replication_name']}_{'clock' if use_clock else 'noclock'}"
-    run_dir = new_run_dir(cfg)
+    # 4. Run folder: the stopped one, or a new one (clock / no-clock in the name)
+    if args.resume:
+        run_dir = Path(args.resume)
+    else:
+        cfg["replication_name"] = f"{cfg['replication_name']}_{'clock' if use_clock else 'noclock'}"
+        run_dir = new_run_dir(cfg)
     cfg["output"]["run_dir"] = run_dir
     print("Run folder:", run_dir, flush=True)
 
     # 5. Train
-    train(cfg, data, split_ids, use_clock=use_clock, run_dir=run_dir, workers=args.workers)
+    train(cfg, data, split_ids, use_clock=use_clock, run_dir=run_dir, resume=bool(args.resume),
+          workers=args.workers)
 
 
 if __name__ == "__main__":
