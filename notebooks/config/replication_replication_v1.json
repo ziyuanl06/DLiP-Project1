@@ -1,7 +1,7 @@
 {
   "seed": 2303,
   "replication_name": "replication_v1",
-  "replication_dt": "2026-12-06_18-19-23",
+  "replication_dt": "2026-12-07_22-10-56",
   "data": {
     "compact_dir": "/Users/Shared/DLiP/data/compact_games",
     "split_file": "split_assignments.parquet",
@@ -59,6 +59,6 @@
   "output": {
     "runs_dir": "/Users/Shared/DLiP/runs",
     "results_dir": "/Users/zyliu1010/Documents/GitHub/DLiP-Project1/results/replication_v1",
-    "run_dir": "/Users/Shared/DLiP/runs/replication_v1_2026-12-06_18-19-23"
+    "run_dir": "/Users/Shared/DLiP/runs/replication_v1_2026-12-07_22-10-56"
   }
 }
