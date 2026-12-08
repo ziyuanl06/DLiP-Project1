@@ -18,7 +18,7 @@ Batch format (x as in load_data.py, only y differs):
         y[..., 2]    mask: 1 at the real plies (t < length), 0 at the padding
 
 Why the mask is inside y: a Keras loss only gets (y_true, y_pred), not the inputs, so it
-cannot see lengths. The loss splits y_true into ratings and mask (Section 4.2).
+cannot see lengths. The loss splits y_true into ratings and mask (Section 4.3).
 """
 import numpy as np
 

@@ -17,12 +17,12 @@ Usage:
 
 Input: the batch format of load_data.py (unchanged).
 Output: (B, T, 2) float32, standardized (White, Black) rating after each ply. Padded plies
-    (t >= lengths) get an output too; the masked loss (Section 4.2) ignores them.
+    (t >= lengths) get an output too; the masked loss (Section 4.3) ignores them.
     In Elo: load_data.denormalize_ratings(y_hat, norm).
 """
 import keras
 
-from model_rep import l2_regularizer, build_cnn, encode_moves, LengthsToMask, lstm_stack, head
+from model_rep import l2_regularizer, build_cnn, encode_moves, LengthsToMask, lstm_stack, head, layer_table
 
 
 def build_model(cfg, name="ratingnet_live"):
