@@ -1,7 +1,7 @@
 {
   "seed": 2303,
   "twist_name": "twist_lstm_v1",
-  "twist_dt": "2026-12-08_15-39-07",
+  "twist_dt": "2026-12-08_16-38-25",
   "data": {
     "compact_dir": "/Users/Shared/DLiP/data/compact_games",
     "split_file": "split_assignments.parquet",
@@ -60,6 +60,6 @@
   "output": {
     "runs_dir": "/Users/Shared/DLiP/runs",
     "results_dir": "/Users/david/Documents/GitHub/DLiP-Project1/results/twist_lstm_v1",
-    "run_dir": "/Users/Shared/DLiP/runs/twist_lstm_v1_2026-12-08_15-39-07"
+    "run_dir": "/Users/Shared/DLiP/runs/twist_lstm_v1_2026-12-08_16-38-25"
   }
 }
