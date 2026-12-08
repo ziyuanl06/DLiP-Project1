@@ -1,6 +1,6 @@
-"""Input pipeline for the live model (notebooks/2_twist.ipynb, Section 3).
+"""Input pipeline for the twist model (notebooks/2_twist.ipynb, Section 3).
 
-Same inputs as the replication (load_data.py); only the target changes. The live model
+Same inputs as the replication (load_data.py); only the target changes. The twist model
 predicts after every ply, so the loss needs the ratings at every ply and a mask that says
 which plies are real (not padding).
 
