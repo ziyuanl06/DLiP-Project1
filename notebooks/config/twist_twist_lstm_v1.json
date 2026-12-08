@@ -1,0 +1,65 @@
+{
+  "seed": 2303,
+  "twist_name": "twist_lstm_v1",
+  "twist_dt": "2026-12-08_16-49-31",
+  "data": {
+    "compact_dir": "/Users/Shared/DLiP/data/compact_games",
+    "split_file": "split_assignments.parquet",
+    "src_dir": "/Users/david/Documents/GitHub/DLiP-Project1/src"
+  },
+  "model": {
+    "conv_filters": 32,
+    "lstm_layers": 3,
+    "lstm_h": 64,
+    "fc1_h": 32,
+    "bidirectional": false,
+    "max_moves": 100,
+    "normalization": {
+      "ratings_mean": 1605,
+      "ratings_std": 423,
+      "clock_mean": 259.5,
+      "clock_std": 320.6
+    },
+    "clock": true
+  },
+  "trial_size": {
+    "train": null,
+    "val": null,
+    "test": null
+  },
+  "machine": "rtx4090",
+  "training": {
+    "batch_size": 32,
+    "epochs": 50,
+    "learning_rate": 0.0001,
+    "weight_decay": 1e-05,
+    "optimizer": "adam",
+    "dropout": 0.5,
+    "loss": "mae_average"
+  },
+  "validation": {
+    "frequency": "epoch",
+    "batch_size": 512,
+    "monitor": "val_mae_elo_average",
+    "mode": "min",
+    "log_metrics": "mae_elo_last",
+    "early_stopping": {
+      "min_delta": 1.0,
+      "patience": 10
+    },
+    "lr_schedule": {
+      "type": "ReduceLROnPlateau",
+      "patience": 5,
+      "factor": 0.5
+    },
+    "checkpoint": {
+      "save_best_only": true,
+      "restore_best_for_test": true
+    }
+  },
+  "output": {
+    "runs_dir": "/Users/Shared/DLiP/runs",
+    "results_dir": "/Users/david/Documents/GitHub/DLiP-Project1/results/twist_lstm_v1",
+    "run_dir": "/Users/Shared/DLiP/runs/twist_lstm_v1_2026-12-08_16-49-31"
+  }
+}
