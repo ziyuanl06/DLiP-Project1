@@ -1,0 +1,1892 @@
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/notebooks/2_twist.ipynb in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+❯ Update our 2 general settings table in twist based on 1 Overview
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ I read Section 1 and the current table. Your memory notes say to show changes
+  before editing, so here is the proposed new Section 2 markdown cell (cell 3 of
+  2_twist.ipynb (notebooks/2_twist.ipynb)):
+
+  ## 2 General Settings
+  Everything as in `1_replication.ipynb` Section 2, except:
+
+  | Category | Setting | Replication | Live model (2a / 2b) | Why |
+  |---|---|---|---|---|
+  | Experiment | Name | `replication_v1` | `live_lstm_v1` (2a),
+  `live_transformer_v1` (2b) | |
+  | Model | Sequence model | bidirectional LSTM | **2a: unidirectional LSTM; 2b:
+  causal Transformer** | only past moves may be used |
+  | Model | Output | after the last ply (`TakeAtLength`) | **after every ply** |
+  live estimate |
+  | Model | Clock input | with clock and without (two models) | **with clock
+  only** | time (Section 1, decision) |
+  | Training | Loss | MAE at the last ply | **MAE averaged over all real plies,
+  every ply weighted equally** (padding masked) | otherwise early-ply outputs
+  are never trained; equal weights keep it comparable with the replication
+  (Section 1, decision) |
+  | Validation | Early stopping, LR schedule, checkpoint | on `val_mae_elo`
+  (last ply): at most 50 epochs, stop after 10 epochs with < 1 Elo improvement,
+  ReduceLROnPlateau 5 / 0.5 | **same rule**, on `val_mae_elo` at the last ply |
+  same stopping rule as the replication (Section 1, decision) |
+
+  TODO: `CONFIG` (copy from `1_replication.ipynb` Section 2 and change the rows
+  above); for 2b the extra settings of Section 4.4.
+
+  Before I make the edit, please check two things:
+
+  1. Which val MAE the stopping rule uses. Section 1 asks "at the last ply, or
+     averaged over all plies?" but the answer only says "the same stopping rule
+     as the replication." I read that as the last ply, since that is what the
+     replication's val_mae_elo measures. If you meant averaged over plies, I'll
+     change that row.
+  2. A conflict outside the table. Section 6 still has "With vs. without clock"
+     and Section 1's plan, step 4, still says "with and without clock." Both
+     contradict the clock-only decision. Should I fix those too, or only the
+     table?
+
+  Should I apply it?
+
+❯ Update our 2 general settings table in twist based on our decisions made in 1
+  Overview
+
+  Read 1 file, ran 2 shell commands (ctrl+o to expand)
+
+⏺ I've updated the Section 2 table in 2_twist.ipynb (notebooks/2_twist.ipynb)
+  (cell 3). Nothing else in the notebook was changed. The table now has these
+  changes:
+
+  - New row, clock input: clock model only, as decided in Section 1.
+  - Loss row: now says every real ply is weighted equally, which keeps the twist
+    model comparable with the replication.
+  - Validation row: the TODO is gone. It now says you use the same stopping rule
+    as the replication: at most 50 epochs, early stopping after 10 epochs with
+    less than 1 Elo improvement, and the same learning-rate schedule and
+    checkpoint. The rule is applied to val_mae_elo at the last ply.
+  - New row, experiment name: live_lstm_v1 (2a) and live_transformer_v1 (2b).
+    These names were in the TODO line below the table before.
+
+  Decision needed: I assumed "same stopping rule as the replication" means the
+  val MAE at the last ply, because that is what the replication measured. If you
+  meant the val MAE averaged over all plies, I'll change that row.
+
+  git diff shows three other changes in the file that I didn't make. They were
+  already on disk, probably from running and saving the notebook in VS Code:
+  - the output of the imports cell
+  - extra kernel metadata
+  - a comment in the imports cell that now reads src/importable (missing space)
+
+  If VS Code has unsaved changes to this notebook, saving there may overwrite my
+  edit. Reload the file first.
+
+  Section 1's plan (step 4) and Section 6 still say "with and without clock",
+  which conflicts with the clock-only decision. I can fix those too if you want.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/notebooks/2_twist.ipynb in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+❯ in CONFIG, how do we change loss from mae of last ply to average mae
+
+  Searched for 2 patterns, read 2 files (ctrl+o to expand)
+
+⏺ The "loss": "mae" entry in CONFIG is only a label. Nothing in src/ reads it,
+  so changing it there changes nothing. The last-ply MAE is built into the code
+  in two places:
+
+  1. The model: TakeAtLength (model_rep.py:290 (src/model_rep.py#L290)) keeps
+     only the last real ply, so the output is (B, 2).
+  2. The targets: make_batch (load_data.py:212 (src/load_data.py#L212)) returns
+     one rating pair per game, also (B, 2).
+
+  To get the average over all real plies, you need the following four changes.
+  Your notes say to show code before editing, so nothing has been changed yet.
+  The new code could go in a new src/train_live.py and src/model_live.py, as
+  Section 4 of the notebook plans.
+
+  1. CONFIG: make the key mean something
+  "training": {
+      ...
+      "loss": "mae_all_plies",   # "mae" = last ply only (replication),
+  "mae_all_plies" = mean over all real plies
+  },
+  "validation": {
+      ...
+      "monitor": "val_mae_elo",  # unchanged: the last-ply MAE (see step 4)
+  },
+
+  2. Model: a prediction at every ply. Drop TakeAtLength. Dense layers act on
+  the last axis, so head works on (B, T, 64) without changes:
+  h = lstm_stack(h, mask, m_cfg, reg)        # (B, T, 64), bidirectional=False
+  out = head(h, m_cfg, dropout, reg)         # (B, T, 2)
+
+  3. Targets: repeat the ratings at every ply and add the padding mask as a
+  third channel. A Keras loss only sees y_true and y_pred, not lengths, so the
+  mask has to travel inside y_true:
+  class LiveBatches(load_data.GameSequence):          # or whatever the Sequence
+  class at line 239 is called
+      def __getitem__(self, idx):
+          x, y = super().__getitem__(idx)             # y: (B, 2)
+          T = x["boards"].shape[1]
+          mask = (np.arange(T)[None, :] < x["lengths"][:,
+  None]).astype(np.float32)   # (B, T)
+          y_ply = np.repeat(y[:, None, :], T, axis=1)
+       # (B, T, 2)
+          return x, np.concatenate([y_ply, mask[..., None]], axis=-1)
+       # (B, T, 3)
+
+  4. Loss and metrics. The loss weights every real ply equally (the Section 1
+  decision). The metric that keeps the name mae_elo measures the last ply, so
+  val_mae_elo means the same as in the replication and the stopping rule carries
+  over unchanged:
+  def masked_elo_mae(y_true, y_pred, rating_std):
+      """Mean Elo error over all real plies of the batch, every ply weighted
+  equally."""
+      ratings, mask = y_true[..., :2], y_true[..., 2]                   # (B, T,
+  2), (B, T)
+      err = rating_std * ops.mean(ops.abs(ratings - y_pred), axis=-1)   # (B, T)
+      return ops.sum(err * mask) / ops.maximum(ops.sum(mask), 1.0)
+
+  def last_ply_elo_abs_error(y_true, y_pred, rating_std):
+      """Elo error at each game's last real ply -> (B,): the replication's
+  number."""
+      ratings, mask = y_true[..., :2], y_true[..., 2]
+      idx = ops.reshape(ops.cast(ops.sum(mask, axis=1), "int32") - 1, (-1, 1,
+  1))
+      pred = ops.squeeze(ops.take_along_axis(y_pred, idx, axis=1), 1)
+      true = ops.squeeze(ops.take_along_axis(ratings, idx, axis=1), 1)
+      return rating_std * ops.mean(ops.abs(true - pred), axis=-1)
+
+  # in compile_model:
+  loss = {"mae": EloMAE(rating_std),
+          "mae_all_plies": MaskedEloMAE(rating_std)}[cfg["training"]["loss"]]
+  # Loss wrapper around masked_elo_mae
+  metrics = [EloMAEMetric(rating_std, fn=last_ply_elo_abs_error,
+  name="mae_elo"),    # monitored
+             EloMAEMetric(rating_std, fn=masked_elo_mae,
+  name="mae_elo_all_plies")]  # logged only
+  EloMAEMetric currently fixes fn=elo_abs_error. It needs an fn argument for
+  this to work, or a small subclass per metric.
+
+  Tests to add in Section 4.3:
+  - Because mask= is passed to the LSTMs, the output may carry a Keras mask.
+    Keras could then apply that mask to the loss a second time. Compute the loss
+    by hand on a small batch and compare it with model.evaluate, as was done
+    for the replication (2026-12-06).
+  - Overfit one batch and check that the last-ply MAE matches the
+    replication-style number.
+
+  Should I write these into src/model_live.py and src/train_live.py, and add the
+  CONFIG cell to the notebook?
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/notebooks/2_twist.ipynb in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+❯ should we use average val_mae_elo or just the one from the last ply for our
+  twist?
+
+⏺ Recommendation: monitor the MAE averaged over all real plies, and log the
+  last-ply MAE alongside it without monitoring it.
+
+  Why the average:
+  - It matches what the twist is for. The deliverable is the MAE-against-ply
+    curve and a recommendation about early plies (Sections 6 and 7). The
+    last-ply number only says how good the final estimate is, which the
+    replication already measures. The live model's value is in its early and
+    middle plies.
+  - It matches the loss. You train on the average over plies. If the checkpoint
+    is picked by last-ply MAE, the "best" epoch could be one where late plies
+    happen to look good while early plies are worse. The model you report would
+    then be tuned for the one ply the twist cares least about.
+  - The weighting suits live use. Early plies occur in every game and late plies
+    only in long ones, so the average already leans towards the early part of
+    the game. That is the part your recommendation is about.
+
+  The last-ply value still matters, but as a logged number. You use it to answer
+  "what does going live cost at the end of the game?" against the replication's
+  1-Elo-scale val_mae_elo. You can read it from the history and the test set
+  whatever you monitor, so you don't need to select on it to make that
+  comparison.
+
+  This is still the "same stopping rule as the replication": at most 50 epochs,
+  early stopping with min_delta 1 Elo and patience 10, ReduceLROnPlateau 5 /
+  0.5, and best checkpoint. Only the monitored quantity changes. Write that down
+  in Section 1 so it doesn't read as breaking the decision.
+
+  What this changes in the earlier code: swap the metric names so the monitored
+  metric is the averaged one:
+  metrics = [EloMAEMetric(rating_std, fn=masked_elo_mae, name="mae_elo"),
+         # monitored: avg over plies
+             EloMAEMetric(rating_std, fn=last_ply_elo_abs_error,
+  name="mae_elo_last")]  # logged: vs. replication
+  Alternatively, keep both names explicit and set "monitor":
+  "val_mae_elo_all_plies". Explicit names are less confusing when you compare
+  histories with the replication.
+
+  The validation row of the Section 2 table I wrote earlier says the rule is
+  applied "at the last ply". If you agree, I'll update that row and the Section
+  1 decision text to match.
+
+❯ okay, where do we put the log of the last values in the CONFIG dict
+
+⏺ Add it under "validation", next to "monitor". That's where the replication
+  CONFIG already describes what is computed on the validation set:
+
+  "validation": {
+      "frequency": "epoch",
+      "batch_size": 512,
+      "monitor": "val_mae_elo_all_plies",   # early stopping, LR schedule,
+  checkpoint: MAE averaged over all real plies
+      "mode": "min",
+      "log_metrics": ["mae_elo_last"],      # logged every epoch, not monitored:
+  MAE at the last real ply, to compare with the replication's val_mae_elo
+
+      "early_stopping": {"min_delta": 1.0, "patience": 10},
+      "lr_schedule": {"type": "ReduceLROnPlateau", "patience": 5, "factor":
+  0.5},
+      "checkpoint": {"save_best_only": True, "restore_best_for_test": True},
+  },
+
+  Like "loss", this key is only a label unless the code reads it. To make CONFIG
+  actually control what gets logged, compile_model in the new train_live.py
+  should build its metrics from these two keys:
+
+  METRIC_FNS = {"mae_elo_all_plies": masked_elo_mae,
+                "mae_elo_last":      last_ply_elo_abs_error}
+
+  names = [cfg["validation"]["monitor"].removeprefix("val_")] +
+  cfg["validation"]["log_metrics"]
+  metrics = [EloMAEMetric(rating_std, fn=METRIC_FNS[n], name=n) for n in names]
+
+  Keras then writes val_mae_elo_all_plies and val_mae_elo_last (plus the
+  training versions) to the history every epoch. Both end up in
+  history_clock.csv, so you can compare val_mae_elo_last directly with the
+  replication's val_mae_elo.
+
+  This doesn't change any files. I can add it to the notebook's CONFIG cell and
+  update the Section 2 table row if you like.
+
+❯ just change CONFIG fro now
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ I've changed the "validation" part of CONFIG (cell 4 of 2_twist.ipynb
+  (notebooks/2_twist.ipynb)) and left everything else as you wrote it:
+
+  - "monitor" is now "val_mae_elo_average", the MAE averaged over all real
+    plies. I named it after your "loss": "mae_average".
+  - "log_metrics": ["mae_elo_last"] is new: the last-ply MAE, logged every epoch
+    but not monitored.
+  - The checkpoint comment now refers to val_mae_elo_average.
+
+  Two problems in the same cell, which I haven't touched:
+
+  1. The cell will fail when run. You renamed the keys to twist_name / twist_dt,
+     but the output-folder code below the dict still reads
+     CONFIG["replication_name"] and CONFIG['replication_dt']. That gives a
+     KeyError. The config file would also be saved as config/replication_….json.
+  2. A comment is wrong. "bidirectional": False,  # First twist: bidirectional
+     LSTM should say unidirectional.
+
+  The Section 2 table also still says the stopping rule uses val_mae_elo at the
+  last ply. Should I fix these three as well?
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/notebooks/2_twist.ipynb in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+❯ why is it a list
+
+⏺ Only for flexibility. I made it a list so you could log more than one extra
+  metric later without changing the key's type. The compile_model sketch from
+  earlier loops over it:
+
+  names = [cfg["validation"]["monitor"].removeprefix("val_")] +
+  cfg["validation"]["log_metrics"]
+
+  You might add more later, for example the MAE at a fixed ply such as 20 or 40
+  (Section 6). With a list, you just append to it.
+
+  For now there's only one, so a plain string is simpler and works just as well:
+
+  "log_metric": "mae_elo_last",   # logged every epoch, not monitored: MAE at
+  the last real ply, to compare with the replication's val_mae_elo
+
+  The code would then use [monitor, log_metric]. I'd keep the list, since it
+  costs nothing and is what Keras's own metrics=[...] expects. If you prefer the
+  string, I'll change it.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/notebooks/2_twist.ipynb in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+❯ is the config fine now?
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ It's nearly fine. You've fixed the replication_name / replication_dt KeyError
+  in the folder code, and the monitor setup is consistent:
+  - "loss": "mae_average" is what training minimises.
+  - "monitor": "val_mae_elo_average" drives early stopping, the learning-rate
+    schedule and the checkpoint.
+  - "mae_elo_last" is logged for comparison with the replication.
+
+  Worth fixing
+
+  1. "log_metrics": "mae_elo_last" is now a string under a plural name. Pick
+     one: "log_metric": "mae_elo_last", or keep the list ["mae_elo_last"].
+     Otherwise code that loops over it will loop over the letters.
+  2. Wrong comment: "bidirectional": False, # First twist: bidirectional LSTM
+     should read # First twist: unidirectional LSTM (only past moves).
+  3. Reusing train_rep will break. train_rep.new_run_dir (train_rep.py:169
+     (src/train_rep.py#L169)) and main() (train_rep.py:354
+     (src/train_rep.py#L354)) read cfg["replication_name"]. If you train with
+     train_rep.train(...) or run train_rep.py on the GPU pod with this config,
+     you'll get a KeyError. Either the new train_live.py handles naming itself,
+     or the config keeps a "replication_name" key, which is confusing.
+
+  Cosmetic
+
+  4. Leftover comments from the replication:
+     - "Same rule for both models" in early stopping: there's only the clock
+       model now.
+     - "machine" says "the full runs ran on an A100": that was the replication.
+     - "# Second twist" on the loss reads oddly. Something like # MAE averaged
+       over all real plies (Section 2) is clearer.
+  5. The saved config file name repeats "twist":
+     f"twist_{CONFIG['twist_name']}.json" gives config/twist_twist_lstm_v1.json.
+     The replication had the same pattern (replication_replication_v1.json), so
+     leave it if you want consistency.
+
+  Not a CONFIG problem, but a reminder: "loss", "monitor" and "log_metrics" only
+  take effect once the live training code exists. Today, run_utils.py passes
+  "monitor" to the callbacks, and Keras would warn that val_mae_elo_average
+  doesn't exist if you trained with train_rep.compile_model.
+
+  Should I apply fixes 1, 2 and 4?
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/notebooks/2_twist.ipynb in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+❯ fix the leftover comments
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've fixed the three leftover comments in the CONFIG cell of 2_twist.ipynb
+  (notebooks/2_twist.ipynb):
+
+  ┌────────────┬─────────────────────────────┬─────────────────────────────┐
+  │   Where    │           Before            │            After            │
+  ├────────────┼─────────────────────────────┼─────────────────────────────┤
+  │            │ label only, not used by the │ label only, not used by the │
+  │ "machine"  │  code; the full runs ran on │  code                       │
+  │            │  an A100 (Section 6.4)      │                             │
+  ├────────────┼─────────────────────────────┼─────────────────────────────┤
+  │            │                             │ # MAE averaged over all     │
+  │ "loss"     │ # Second twist              │ real plies, every ply       │
+  │            │                             │ weighted equally (Section   │
+  │            │                             │ 2)                          │
+  ├────────────┼─────────────────────────────┼─────────────────────────────┤
+  │ Early      │ Same rule for both models,  │ Same rule as the            │
+  │ stopping   │ applied to each separately  │ replication (Section 1), on │
+  │            │ (Section 1).                │  the averaged val MAE.      │
+  └────────────┴─────────────────────────────┴─────────────────────────────┘
+
+  The wrong comment on "bidirectional": False, which still says "bidirectional
+  LSTM", is unchanged. So are the string under the plural "log_metrics" name and
+  the train_rep replication_name issue. Let me know if you want any of those
+  fixed too.
+
+❯ check again
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I checked the CONFIG cell again. You've fixed the bidirectional comment, and
+  the dict is fine apart from these:
+
+  1. "log_metrics": "mae_elo_last" is still a string under a plural name. Either
+     rename it to "log_metric" or make it ["mae_elo_last"].
+  2. The name doesn't match Section 2. CONFIG says "twist_lstm_v1", but the
+     table in Section 2 says live_lstm_v1 (2a) and live_transformer_v1 (2b). One
+     of them should change.
+  3. A section reference is ambiguous. The validation batch_size comment ends
+     with (6.4), which means Section 6.4 of 1_replication.ipynb. In this
+     notebook it reads as this notebook's own Section 6, so (1_replication.ipynb
+     6.4) would be clearer.
+  4. "machine": "rtx4090" is a label carried over from the replication. Change
+     it once you know where the twist runs will train, or set it to None for
+     now.
+
+  Outside the dict, train_rep.new_run_dir and train_rep.py still need
+  cfg["replication_name"]. That only matters if you reuse them for training.
+
+  Should I fix 1–3?
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/notebooks/2_twist.ipynb in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+❯ what can we do about this: Reusing train_rep will break.
+  train_rep.new_run_dir (train_rep.py:169) and main() (train_rep.py:354) read
+  cfg["replication_name"]. If you train with train_rep.train(...) or run
+  train_rep.py on the GPU pod with this config, you'll get a KeyError. Either
+  the new train_live.py handles naming itself, or the config keeps a
+  "replication_name" key, which is confusing.
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ The missing name key is actually the smallest problem. Even with a
+  "replication_name" key, train_rep.train() couldn't train the twist model,
+  because it hard-codes the replication's last-ply pipeline:
+
+  - train_rep.py:236 (src/train_rep.py#L236): model_rep.build_model(cfg) builds
+    the model with TakeAtLength, so the output is (B, 2).
+  - train_rep.py:236 (src/train_rep.py#L236): compile_model uses the last-ply
+    EloMAE loss and the mae_elo metric. Your "loss" and "monitor" keys would be
+    ignored, and Keras would warn that val_mae_elo_average doesn't exist.
+  - train_rep.py:239 (src/train_rep.py#L239): load_data.make_datasets gives
+    targets of shape (B, 2) with no per-ply mask.
+
+  So the twist needs its own training entry point anyway. Adding a fake
+  replication_name key would only move the error to a confusing place.
+
+  Recommendation: write a new src/train_live.py that imports the generic parts
+  of train_rep and replaces only what differs.
+
+  Reuse from train_rep / run_utils: load_config, load_split_ids, resume_state,
+    EpochTimer, run_utils.make_callbacks (it already reads "monitor" from the
+    config)
+  New in train_live.py: new_run_dir (uses cfg["twist_name"]), compile_model
+    (masked loss and metrics from "loss" / "monitor" / "log_metrics"), train()
+    (live model and per-ply datasets), main() (no --no-clock, since the twist
+    is clock only)
+
+  That leaves train_rep.py and the replication results untouched, and the
+  replication configs on disk still load.
+
+  A small option: instead of copying new_run_dir, let it take the name as an
+  argument:
+  def new_run_dir(cfg, name=None):
+      name = name or cfg["replication_name"]          # replication behaviour
+  unchanged
+      dt = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+      run_dir = Path(cfg["output"]["runs_dir"]) / f"{name}_{dt}"
+      ...
+  train_live.py then calls train_rep.new_run_dir(cfg, cfg["twist_name"]). That's
+  a backward-compatible one-line change to train_rep.py. Copying the five lines
+  into train_live.py is just as fine if you'd rather not touch the replication
+  code at all.
+
+  Either way, this belongs with Section 4 and 5 work (model_live.py and
+  train_live.py), not with CONFIG. Want me to draft train_live.py for you to
+  review in chat first?
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/notebooks/2_twist.ipynb in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+❯ Look at the first TODO of 3 Data and solve ut
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Write(src/load_data_live.py)
+  ⎿  Wrote 74 lines to src/load_data_live.py
+       1 """Input pipeline for the live model (notebooks/2_twist.ipynb, S
+         ection 3).
+       2
+       3 Same inputs as the replication (load_data.py); only the target c
+         hanges. The live model
+       4 predicts after every ply, so the loss needs the ratings at every
+          ply and a mask that says
+       5 which plies are real (not padding).
+       6
+       7 Steps:
+     … +67 lines (ctrl+o to expand)
+
+⏺ Now a quick test against the real data and a fake batch:
+
+  Searched for 1 pattern, ran 4 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ My test bug (val batch size 512 holds all 40 games). Fixing the test:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Works. Now wiring it into the notebook (import, a cell building the datasets,
+  tick the TODO):
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The first TODO in Section 3 is done. The live model now gets a target at every
+  ply, plus a mask that tells the loss which plies are real moves and which are
+  padding.
+
+  New file: src/load_data_live.py
+  - per_ply_targets(y, lengths, T) turns the replication's y of shape (B, 2)
+    into (B, T, 3). Channels 0–1 are the standardized (White, Black) rating,
+    repeated at every ply. Channel 2 is the mask: 1 for real plies, 0 for
+    padding.
+  - LiveGameDataset is a subclass of load_data.GameDataset that only replaces
+    the target. The inputs, shuffling and padding to 100 plies are unchanged.
+  - make_datasets(...) works like the replication's version.
+
+  The mask is part of y because a Keras loss only receives y_true and y_pred, so
+  it can't see lengths. The loss in Section 4.2 splits y_true back into ratings
+  and mask.
+
+  Tested on the first 40 real games, plus a small hand-made example:
+  - x is identical to the replication's batch.
+  - The ratings equal the replication's y at every ply.
+  - The mask is 1 exactly for the first lengths[b] plies, e.g. games of 42, 31
+    and 79 plies give mask sums of 42, 31 and 79.
+  - Train batches have shape (32, 100, 3).
+
+  Changes to 2_twist.ipynb (notebooks/2_twist.ipynb):
+  - Added import load_data_live to the imports cell.
+  - Added a new cell after the split cell that builds datasets with
+    use_clock=CONFIG["model"]["clock"].
+  - Ticked the TODO, with a note on the format.
+
+  The second TODO ("Check one batch") is still open.
+
+  There's also an existing problem in the notebook: the first data cell in
+  Section 3 calls codes_to_onehot, but it isn't imported (only load_compact,
+  game_slice are), so that cell will raise a NameError. The fix is from
+  compact_data import load_compact, game_slice, codes_to_onehot. Should I add
+  it?
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/notebooks/2_twist.ipynb in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+❯ write the code to check 1 batch
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The check passes on real data. Adding it to the notebook:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've added a batch-check cell to Section 3 of 2_twist.ipynb
+  (notebooks/2_twist.ipynb), right after the cell that builds datasets, and
+  ticked the TODO. I ran the same code against the real data with 1,000 training
+  games and all the checks passed.
+
+  The cell takes the first training batch and checks five things:
+
+  1. Shapes and types: boards (32, 100, 8, 8, 12), clocks (32, 100, 1), lengths
+     (32,), y (32, 100, 3), all float32 (lengths int32). The batch size and T
+     must match CONFIG.
+  2. Mask: only 0s and 1s, and exactly 1 for the first lengths[b] plies of each
+     game.
+  3. Padding: boards and clocks are 0 after each game ends, and every real ply
+     has between 2 and 32 pieces.
+  4. Targets: the same rating pair at every ply, and converting it back gives
+     the WhiteElo / BlackElo in games.parquet.
+  5. Same inputs as the replication: x is identical to what load_data builds for
+     the same games, and only y differs.
+
+  Output from my test run:
+  lengths (first 8): [ 64  70  78 100  72  91  69  47], min 27, max 100
+  real plies in the batch: 1953 of 3200 (61%)
+  game 0 Elo (White, Black): [1264. 1287.] | mask at plies 62 to 65 : [1. 1. 0.
+  0.]
+  All batch checks passed
+  About 39% of the plies in a batch are padding. The masked loss in Section 4.2
+  has to leave them out.
+
+  If you run the notebook from the top, it will still stop before this cell, at
+  the first data cell in Section 3. That cell calls codes_to_onehot, which isn't
+  imported. Should I add it to the from compact_data import ... line?
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/notebooks/2_twist.ipynb in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+❯ add subheadings for 3 and get rid of TODOs
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Section 3 of 2_twist.ipynb (notebooks/2_twist.ipynb) now has subheadings, and
+  its TODO list is gone. I didn't change any code cells.
+
+  - 3 Data: now a short intro. It says the data, split and inputs are the same
+    as in the replication and that only the target changes. The old intro said
+    the split is loaded with train_rep.load_split_ids, but the cell actually
+    builds the split itself, so I dropped that claim.
+  - 3.1 Compact data: the load_compact cell, which also prints a look at one
+    game.
+  - 3.2 Split: the train / val / test game IDs, cut to trial_size if it is set.
+  - 3.3 Per-ply targets and datasets: explains the (B, T, 3) target and why the
+    mask is part of y.
+  - 3.4 Check one batch: the checks on the first training batch.
+
+  The cell under 3.1 still calls codes_to_onehot without importing it, so
+  running the notebook from the top will stop there.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/src/model_twist.py in the IDE.
+  This may or may not be related to the current task.</ide_opened_file>
+
+❯ where should we implement our twist in model_twist.py
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The twist lives in one place: build_model, line 290. That's where TakeAtLength
+  reduces the sequence to the last ply:
+
+  h = lstm_stack(h, mask, m_cfg, reg)        # 5c: (B, T, 64) with
+  bidirectional=False
+  h = TakeAtLength()(h, lengths)             # 5d: (B, 64)   <- the twist
+  removes this line
+  out = head(h, m_cfg, dropout, reg)         # 5e: (B, 2)    -> becomes (B, T,
+  2)
+
+  Nothing else needs new logic:
+  - Unidirectional LSTM: this is already handled by "bidirectional": False in
+    CONFIG (lstm_stack, line 214).
+  - Head at every ply: Dense, LeakyReLU and Dropout act on the last axis, so
+    head works unchanged on (B, T, 64) and returns (B, T, 2). The original
+    PyTorch model did the same: it applied the head to every ply and then picked
+    the last one (see the design note at lines 40–41).
+
+  A problem with the file as it is. model_twist.py is a full copy of
+  model_rep.py, and the copied layers register under the same names
+  (@keras.saving.register_keras_serializable(package="model_rep")). The notebook
+  imports model_rep, so importing model_twist as well registers
+  model_rep>MergePlies and the other layers twice. Keras 3 raises ValueError:
+  ... has already been registered. Even if it didn't, saved checkpoints couldn't
+  tell which class to load.
+
+  Suggestion: import the shared parts from model_rep instead of copying them, so
+  model_twist.py contains only what's new:
+
+  """Live RatingNet (notebooks/2_twist.ipynb, Section 4): a prediction after
+  every ply.
+
+  Same as model_rep.build_model, except:
+      - unidirectional LSTMs (CONFIG["model"]["bidirectional"] = False): ply t
+  only sees plies <= t
+      - no TakeAtLength: the head runs on every ply -> output (B, T, 2)
+  Padded plies get an output too; the masked loss (Section 4.2) ignores them.
+  """
+  import keras
+
+  from model_rep import l2_regularizer, build_cnn, encode_moves, LengthsToMask,
+  lstm_stack, head
+
+
+  def build_model(cfg, name="ratingnet_live"):
+      """Live RatingNet, settings from CONFIG. Output (B, T, 2): standardized
+  rating at every ply.
+      543,554 parameters (same weights as the unidirectional replication
+  model)."""
+      assert not cfg["model"]["bidirectional"], "a live model must be
+  unidirectional"
+      m_cfg = cfg["model"]
+      dropout = cfg["training"]["dropout"]
+      reg = l2_regularizer(cfg)
+
+      boards = keras.Input((None, 8, 8, 12), name="boards")
+      clocks = keras.Input((None, 1), name="clocks")
+      lengths = keras.Input((), dtype="int32", name="lengths")
+
+      h = encode_moves(boards, clocks, build_cnn(m_cfg, reg), dropout)   # (B,
+  T, 257)
+      mask = LengthsToMask()(lengths, boards)                             # (B,
+  T)
+      h = lstm_stack(h, mask, m_cfg, reg)                                 # (B,
+  T, 64)
+      out = head(h, m_cfg, dropout, reg)                                  # (B,
+  T, 2)
+
+      return keras.Model({"boards": boards, "clocks": clocks, "lengths":
+  lengths}, out, name=name)
+
+  model_rep.layer_table(model) also works on this model, so there's no need to
+  copy it.
+
+  One thing to check in Section 4.3. Because mask= is passed to the LSTM, the
+  (B, T, 2) output may carry a Keras mask. Keras then applies that mask to the
+  loss automatically, which could clash with the mask inside y. The test is to
+  compute the loss by hand on one batch and compare it with model.evaluate.
+
+  Should I replace the contents of model_twist.py with this version? You created
+  the file, so I haven't touched it.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/src/model_twist.py in the IDE.
+  This may or may not be related to the current task.</ide_opened_file>
+
+❯ yes
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Write(src/model_twist.py)
+  ⎿  Added 25 lines, removed 299 lines
+        1 -"""RatingNet in Keras (notebooks/1_replication.ipynb, Section 
+          -5).                                                           
+        1 +"""Live RatingNet (notebooks/2_twist.ipynb, Section 4): a rati
+          +ng estimate after every ply.                                  
+        2 
+        3 -A translation of ChessEloPredictor in ratingnet/src/chess_rati
+          -ng_net.py (the source of truth),                              
+        4 -with the settings of the original main(). Architecture table: 
+          -notebook Section 2.1.                                         
+        5 -Keras settings that differ from the defaults: notebook Section
+          - 2.5.                                                         
+        3 +The same network as model_rep.build_model (notebooks/1_replica
+          +tion.ipynb, Section 5), with two                              
+        4 +changes:                                                      
+        5 +    - unidirectional LSTMs (CONFIG["model"]["bidirectional"] =
+          + False): the output at ply t only                             
+        6 +      depends on plies 0..t, so it can be used live, during a 
+          +game                                                          
+        7 +    - no TakeAtLength: the head runs on every ply -> output (B
+          +, T, 2) instead of (B, 2)                                     
+        8 
+        7 -Steps (one function or layer each):                           
+        8 -    l2_regularizer      L2 = weight_decay / 2 on every weight 
+        9 -    build_cnn       5a  CNN for one board: 4 x (Conv, BN, Leak
+          -yReLU), AvgPool after the first three                         
+       10 -    encode_moves    5b  CNN on all plies at once (MergePlies /
+          - SplitPlies), Dropout, add the clock                          
+       11 -                        -> 257 per ply                        
+       12 -    LengthsToMask   5c  layer: lengths (B,) -> mask (B, T)    
+       13 -    lstm_stack      5c  3 x Bidirectional LSTM, each given the
+          - mask explicitly                                              
+       14 -    TakeAtLength    5d  layer: output at position lengths - 1 
+          -of every game                                                 
+       15 -    head            5e  Dense 32, LeakyReLU, Dropout, Dense 2 
+       16 -    build_model         5a-5e put together, settings from CONF
+          -IG                                                            
+        9 +Everything else (CNN, clock, mask, LSTM stack, head) is import
+          +ed from model_rep, so the                                     
+       10 +replication's tested layers and Keras registrations are reused
+          +, not copied.                                                 
+       11 
+       12  Usage:
+       13      model = build_model(CONFIG)
+       20 -    model.summary()                       # 759,618 parameters
+       21 -    y_hat = model(x)                      # x = one batch from
+          - load_data.GameDataset -> (B, 2)                              
+       14 +    model.summary()                       # 543,554 parameters
+       15 +    y_hat = model(x)                      # x = one batch from
+          + load_data_live.LiveGameDataset -> (B, T, 2)                  
+       16 +    model_rep.layer_table(model)          # layer table, as fo
+          +r the replication                                             
+       17 
+       23 -Input: the batch format of load_data.py (notebook Section 4): 
+       24 -    x = {"boards":  (B, T, 8, 8, 12) float32                  
+       25 -         "clocks":  (B, T, 1)        float32   (all 0 for the 
+          -no-clock model; same network)                                 
+       26 -         "lengths": (B,)             int32}                   
+       27 -Output: (B, 2) float32, standardized (White, Black) rating at 
+          -each game's last real ply.                                    
+       18 +Input: the batch format of load_data.py (unchanged).          
+       19 +Output: (B, T, 2) float32, standardized (White, Black) rating 
+          +after each ply. Padded plies                                  
+       20 +    (t >= lengths) get an output too; the masked loss (Section
+          + 4.2) ignores them.                                           
+       21      In Elo: load_data.denormalize_ratings(y_hat, norm).
+       29 -                                                              
+       30 -Parameters (Keras counts the BN running statistics, PyTorch do
+          -es not; Section 2.5):                                         
+       31 -    CNN 392,928 | LSTMs 164,864 / 98,816 / 98,816 | head 4,128
+          - + 66                                                         
+       32 -    Total 759,618 (PyTorch: 760,194). Unidirectional: 543,554.
+       33 -                                                              
+       34 -Design notes:                                                 
+       35 -    - Padding: the mask is built from `lengths` and passed to 
+          -every LSTM layer with mask=...                                
+       36 -      Not Masking(0.0): after BatchNorm an empty padded board 
+          -is not 0. And Keras 3.16 loses                                
+       37 -      the mask between stacked LSTMs, so it is never left to K
+          -eras (Section 2.4).                                           
+       38 -    - Output at lengths - 1, not at the last time step: every 
+          -LSTM keeps return_sequences=True,                             
+       39 -      and TakeAtLength picks each game's last real ply (Sectio
+          -n 2.1, "Why lengths - 1").                                    
+       40 -    - Order of 5d and 5e: the original applies the head to eve
+          -ry ply and then picks lengths - 1.                            
+       41 -      The head works on each ply separately, so picking first 
+          -gives the same result, cheaper.                               
+       42 -    - The custom layers are registered with keras.saving.regis
+          -ter_keras_serializable, so                                    
+       43 -      checkpoints (best.keras) load again with keras.models.lo
+          -ad_model.                                                     
+       44 -                                                              
+       45 -Tested (notebook Section 5.2): parameter counts as above; outp
+          -ut (B, 2); the same game alone                                
+       46 -and inside a batch padded to 100 plies gives the same predicti
+          -on; save / load gives identical                               
+       47 -predictions.                                                  
+       22  """
+       23  import keras
+       50 -from keras import layers, ops                                 
+       24 
+       52 -# PyTorch defaults, translated to Keras (notebook Section 2.5)
+          -. Fixed: part of the architecture.                            
+       53 -BN_EPSILON = 1e-5     # PyTorch BatchNorm eps (Keras default 1
+          -e-3)                                                          
+       54 -BN_MOMENTUM = 0.9     # = 1 - PyTorch momentum 0.1 (Keras defa
+          -ult 0.99)                                                     
+       55 -LEAKY_SLOPE = 0.01    # PyTorch leaky_relu default (Keras defa
+          -ult 0.3)                                                      
+       25 +from model_rep import l2_regularizer, build_cnn, encode_moves,
+          + LengthsToMask, lstm_stack, head                              
+       26 
+       27 
+       58 -# --- Regularization -----------------------------------------
+          --------------------------------                               
+       28 +def build_model(cfg, name="ratingnet_live"):                  
+       29 +    """Live RatingNet with random initial weights, settings fr
+          +om CONFIG.                                                    
+       30 
+       60 -def l2_regularizer(cfg):                                      
+       61 -    """L2 regularizer equivalent to PyTorch's Adam(weight_deca
+          -y=wd) (notebook Section 2.5).                                 
+       62 -                                                              
+       63 -    PyTorch adds wd * w to every gradient. A Keras L2(l) adds 
+          -l * sum(w**2) to the loss, whose                              
+       64 -    gradient is 2 * l * w, so l = wd / 2. It goes on every wei
+          -ght, as in PyTorch: conv / dense                              
+       65 -    kernels and biases, BN gamma and beta, LSTM kernel, recurr
+          -ent kernel and bias.                                          
+       66 -                                                              
+       31      Args:
+       68 -        cfg: the full CONFIG (uses cfg["training"]["weight_dec
+          -ay"]).                                                        
+       69 -                                                              
+       70 -    Returns:                                                  
+       71 -        keras.regularizers.L2(weight_decay / 2), or None if we
+          -ight_decay is 0 / None.                                       
+       72 -    """                                                       
+       73 -    wd = cfg["training"]["weight_decay"]                      
+       74 -    if not wd:                                                
+       75 -        return None                                           
+       76 -    return keras.regularizers.L2(wd / 2)                      
+       77 -                                                              
+       78 -                                                              
+       79 -# --- 5a CNN for one board -----------------------------------
+          --------------------------------                               
+       80 -                                                              
+       81 -def build_cnn(cfg, regularizer=None):                         
+       82 -    """CNN that encodes one board (8, 8, 12) into 256 features
+          -.                                                             
+       83 -                                                              
+       84 -    4 blocks with conv_filters * (1, 2, 4, 8) = 32, 64, 128, 2
+          -56 filters, each                                              
+       85 -    Conv2D 3x3 (padding "same") -> BatchNormalization -> Leaky
+          -ReLU, plus AveragePooling2D(2)                                
+       86 -    after blocks 1-3 (8x8 -> 4x4 -> 2x2 -> 1x1). Then Flatten 
+          --> (256,).                                                    
+       87 -                                                              
+       88 -    Args:                                                     
+       89 -        cfg: CONFIG["model"] (uses conv_filters).             
+       90 -        regularizer: output of l2_regularizer(), or None.     
+       91 -                                                              
+       92 -    Returns:                                                  
+       93 -        keras.Sequential named "cnn", layers conv1..conv4 and 
+          -bn1..bn4.                                                     
+       94 -        392,928 parameters (conv 3,488 / 18,496 / 73,856 / 295
+          -,168, BN 128 / 256 / 512 / 1,024).                            
+       95 -    """                                                       
+       96 -    cnn = keras.Sequential(name="cnn")                        
+       97 -    cnn.add(keras.Input(shape=(8, 8, 12)))                    
+       98 -                                                              
+       99 -    f = cfg["conv_filters"]                                   
+      100 -    for i, filters in enumerate([f, 2 * f, 4 * f, 8 * f]):    
+      101 -        cnn.add(layers.Conv2D(filters, kernel_size=3, padding=
+          -"same", name=f"conv{i + 1}",                                  
+      102 -                              kernel_regularizer=regularizer, 
+          -bias_regularizer=regularizer))                                
+      103 -        cnn.add(layers.BatchNormalization(epsilon=BN_EPSILON, 
+          -momentum=BN_MOMENTUM, name=f"bn{i + 1}",                      
+      104 -                                          gamma_regularizer=re
+          -gularizer, beta_regularizer=regularizer))                     
+      105 -        cnn.add(layers.LeakyReLU(negative_slope=LEAKY_SLOPE)) 
+      106 -        if i < 3:                                             
+      107 -            cnn.add(layers.AveragePooling2D(2))               
+      108 -                                                              
+      109 -    cnn.add(layers.Flatten())                                 
+      110 -    return cnn                                                
+      111 -                                                              
+      112 -                                                              
+      113 -# --- 5b CNN on every ply + clock ----------------------------
+          --------------------------------                               
+      114 -                                                              
+      115 -@keras.saving.register_keras_serializable(package="model_rep")
+      116 -class MergePlies(layers.Layer):                               
+      117 -    """(B, T, 8, 8, 12) -> (B*T, 8, 8, 12): all boards of the 
+          -batch in one stack.                                           
+      118 -                                                              
+      119 -    As in the original (positions.view(-1, 12, 8, 8)), so the 
+          -CNN runs once over all B*T boards,                            
+      120 -    padding included, and BatchNorm computes its statistics ov
+          -er all of them.                                               
+      121 -    """                                                       
+      122 -                                                              
+      123 -    def call(self, boards):                                   
+      124 -        return ops.reshape(boards, (-1,) + tuple(boards.shape[
+          -2:]))                                                         
+      125 -                                                              
+      126 -    def compute_output_shape(self, input_shape):              
+      127 -        B, T = input_shape[:2]                                
+      128 -        return (None if B is None or T is None else B * T,) + 
+          -tuple(input_shape[2:])                                        
+      129 -                                                              
+      130 -                                                              
+      131 -@keras.saving.register_keras_serializable(package="model_rep")
+      132 -class SplitPlies(layers.Layer):                               
+      133 -    """(B*T, F) features + the boards (B, T, ...) -> (B, T, F)
+          -. Undoes MergePlies.                                          
+      134 -                                                              
+      135 -    B and T are taken from the boards, so this works for any b
+          -atch size and padded length.                                  
+      136 -    """                                                       
+      137 -                                                              
+      138 -    def call(self, features, boards):                         
+      139 -        shape = ops.shape(boards)                             
+      140 -        return ops.reshape(features, (shape[0], shape[1], feat
+          -ures.shape[-1]))                                              
+      141 -                                                              
+      142 -    def compute_output_shape(self, features_shape, boards_shap
+          -e):                                                           
+      143 -        return (boards_shape[0], boards_shape[1], features_sha
+          -pe[-1])                                                       
+      144 -                                                              
+      145 -                                                              
+      146 -def encode_moves(boards, clocks, cnn, dropout):               
+      147 -    """Apply the CNN to every ply, then Dropout, then add the 
+          -clock.                                                        
+      148 -                                                              
+      149 -    The CNN runs once over all B*T boards of the batch (MergeP
+          -lies -> cnn -> SplitPlies), as in                             
+      150 -    the original. Not with keras.layers.TimeDistributed: with 
+          -a fixed T, Keras 3.8 runs it as a                             
+      151 -    Python loop that calls the CNN once per ply position. In t
+          -raining, BatchNorm then normalizes                            
+      152 -    each ply position with the statistics of only B boards, an
+          -d its running averages are updated                            
+      153 -    T times per step, so they end up describing the last ply p
+          -ositions (mostly padding).                                    
+      154 -    That made prediction mode much worse than training mode (f
+          -ound 2026-12-06, Section 6.2).                                
+      155 -                                                              
+      156 -    The dropout comes before the concatenation, as in the orig
+          -inal, so the clock is never                                   
+      157 -    dropped. Order: CNN features first, then the clock (featur
+          -e 256 = clock).                                               
+      158 -                                                              
+      159 -    Args:                                                     
+      160 -        boards: Keras tensor (B, T, 8, 8, 12).                
+      161 -        clocks: Keras tensor (B, T, 1).                       
+      162 -        cnn: output of build_cnn().                           
+      163 -        dropout: CONFIG["training"]["dropout"] (0.5).         
+      164 -                                                              
+      165 -    Returns:                                                  
+      166 -        Keras tensor (B, T, 257). No new parameters. The CNN k
+          -eeps its name "cnn", so it can be                             
+      167 -        found with model.get_layer("cnn").                    
+      168 -    """                                                       
+      169 -    h = MergePlies(name="merge_plies")(boards)             # (
+          -B*T, 8, 8, 12)                                                
+      170 -    h = cnn(h)                                             # (
+          -B*T, 256)                                                     
+      171 -    h = SplitPlies(name="split_plies")(h, boards)          # (
+          -B, T, 256)                                                    
+      172 -    h = layers.Dropout(dropout)(h)                            
+      173 -    return layers.Concatenate()([h, clocks])                  
+      174 -                                                              
+      175 -                                                              
+      176 -# --- 5c Mask and LSTMs --------------------------------------
+          --------------------------------                               
+      177 -                                                              
+      178 -@keras.saving.register_keras_serializable(package="model_rep")
+      179 -class LengthsToMask(layers.Layer):                            
+      180 -    """lengths (B,) + a sequence (B, T, ...) -> boolean mask (
+          -B, T), mask[b, t] = t < lengths[b].                           
+      181 -                                                              
+      182 -    T is taken from the sequence, so the mask always matches t
+          -he padded length of the batch.                                
+      183 -    Example: lengths [3, 1], T = 4 -> [[T, T, T, F], [T, F, F,
+          - F]].                                                         
+      184 -    """                                                       
+      185 -                                                              
+      186 -    def call(self, lengths, sequence):                        
+      187 -        T = ops.shape(sequence)[1]                            
+      188 -        positions = ops.arange(T, dtype="int32")[None, :]     
+          -      # (1, T)                                                
+      189 -        lengths = ops.expand_dims(ops.cast(lengths, "int32"), 
+          -1)    # (B, 1)                                                
+      190 -        return positions < lengths                            
+          -      # (B, T)                                                
+      191 -                                                              
+      192 -                                                              
+      193 -def lstm_stack(h, mask, cfg, regularizer=None):               
+      194 -    """lstm_layers stacked LSTMs (bidirectional or not), all w
+          -ith return_sequences=True.                                    
+      195 -                                                              
+      196 -    The mask is passed explicitly to every layer. Bidirectiona
+          -l concatenates                                                
+      197 -    (forward, backward), like PyTorch.                        
+      198 -                                                              
+      199 -    Args:                                                     
+      200 -        h: Keras tensor (B, T, 257).                          
+      201 -        mask: Keras tensor (B, T), bool, from LengthsToMask.  
+      202 -        cfg: CONFIG["model"] (uses lstm_layers, lstm_h, bidire
+          -ctional).                                                     
+      203 -        regularizer: output of l2_regularizer(), or None.     
+      204 -                                                              
+      205 -    Returns:                                                  
+      206 -        Keras tensor (B, T, 128) if bidirectional, else (B, T,
+          - 64).                                                         
+      207 -        Parameters 164,864 / 98,816 / 98,816 (bidirectional), 
+          -82,432 / 33,024 / 33,024 (not).                               
+      208 -    """                                                       
+      209 -    for i in range(cfg["lstm_layers"]):                       
+      210 -        lstm = layers.LSTM(cfg["lstm_h"], return_sequences=Tru
+          -e, name=f"lstm{i}",                                           
+      211 -                           kernel_regularizer=regularizer,    
+      212 -                           recurrent_regularizer=regularizer, 
+      213 -                           bias_regularizer=regularizer)      
+      214 -        if cfg["bidirectional"]:                              
+      215 -            h = layers.Bidirectional(lstm, name=f"bilstm{i}")(
+          -h, mask=mask)                                                 
+      216 -        else:                                                 
+      217 -            h = lstm(h, mask=mask)                            
+      218 -    return h                                                  
+      219 -                                                              
+      220 -                                                              
+      221 -# --- 5d Output at the last real ply -------------------------
+          --------------------------------                               
+      222 -                                                              
+      223 -@keras.saving.register_keras_serializable(package="model_rep")
+      224 -class TakeAtLength(layers.Layer):                             
+      225 -    """(B, T, F) + lengths (B,) -> (B, F): the features at pos
+          -ition lengths - 1 of each game.                               
+      226 -                                                              
+      227 -    Same as y[torch.arange(B), lengths - 1] in the original.  
+      228 -    Example: sequence arange(24).reshape(2, 4, 3), lengths [3,
+          - 1] -> [[6, 7, 8], [12, 13, 14]].                             
+      229 -    """                                                       
+      230 -                                                              
+      231 -    def call(self, sequence, lengths):                        
+      232 -        idx = ops.cast(lengths, "int32") - 1                  
+          -      # (B,)                                                  
+      233 -        idx = ops.reshape(idx, (-1, 1, 1))                    
+          -      # (B, 1, 1)                                             
+      234 -        picked = ops.take_along_axis(sequence, idx, axis=1)   
+          -      # (B, 1, F)                                             
+      235 -        return ops.squeeze(picked, axis=1)                    
+          -      # (B, F)                                                
+      236 -                                                              
+      237 -                                                              
+      238 -# --- 5e Head ------------------------------------------------
+          --------------------------------                               
+      239 -                                                              
+      240 -def head(h, cfg, dropout, regularizer=None):                  
+      241 -    """Dense(fc1_h) -> LeakyReLU -> Dropout -> Dense(2), no ac
+          -tivation on the output.                                       
+      242 -                                                              
+      243 -    Args:                                                     
+      244 -        h: Keras tensor (B, 128) (or (B, 64) unidirectional), 
+          -from TakeAtLength.                                            
+      245 -        cfg: CONFIG["model"] (uses fc1_h).                    
+      246 -        dropout: CONFIG["training"]["dropout"] (0.5).         
+      247 -        regularizer: output of l2_regularizer(), or None.     
+      248 -                                                              
+      249 -    Returns:                                                  
+      250 -        Keras tensor (B, 2): standardized (White, Black) ratin
+          -g.                                                            
+      251 -        Parameters fc1 4,128 + fc2 66 (bidirectional), 2,080 +
+          - 66 (unidirectional).                                         
+      252 -    """                                                       
+      253 -    h = layers.Dense(cfg["fc1_h"], name="fc1",                
+      254 -                     kernel_regularizer=regularizer, bias_regu
+          -larizer=regularizer)(h)                                       
+      255 -    h = layers.LeakyReLU(negative_slope=LEAKY_SLOPE)(h)       
+      256 -    h = layers.Dropout(dropout)(h)                            
+      257 -    return layers.Dense(2, name="fc2",                        
+      258 -                        kernel_regularizer=regularizer, bias_r
+          -egularizer=regularizer)(h)                                    
+      259 -                                                              
+      260 -                                                              
+      261 -# --- Whole model --------------------------------------------
+          --------------------------------                               
+      262 -                                                              
+      263 -def build_model(cfg, name="ratingnet"):                       
+      264 -    """RatingNet with random initial weights, settings from CO
+          -NFIG.                                                         
+      265 -                                                              
+      266 -    Inputs are named after the keys of the batch dict, so mode
+          -l(x) and model.fit(dataset)                                   
+      267 -    match the arrays by name. The no-clock model is the same n
+          -etwork; only its input clocks                                 
+      268 -    are 0 (load_data, use_clock=False). Not compiled: optimize
+          -r, loss and callbacks are set                                 
+      269 -    in Section 6.                                             
+      270 -                                                              
+      271 -    Args:                                                     
+       32          cfg: the full CONFIG (uses cfg["model"] and cfg["train
+           ing"]["dropout" / "weight_decay"]).
+       33 +            cfg["model"]["bidirectional"] must be False.      
+       34          name: model name.
+       35 
+       36      Returns:
+      276 -        keras.Model, inputs {"boards", "clocks", "lengths"}, o
+          -utput (B, 2).                                                 
+      277 -        759,618 parameters (bidirectional), 543,554 (unidirect
+          -ional).                                                       
+       37 +        keras.Model, inputs {"boards", "clocks", "lengths"}, o
+          +utput (B, T, 2).                                              
+       38 +        543,554 parameters: the same weights as the unidirecti
+          +onal replication model.                                       
+       39      """
+       40 +    assert not cfg["model"]["bidirectional"], "a live model mu
+          +st be unidirectional"                                         
+       41      m_cfg = cfg["model"]
+       42      dropout = cfg["training"]["dropout"]
+       43      reg = l2_regularizer(cfg)
+     ...
+       46      clocks = keras.Input((None, 1), name="clocks")
+       47      lengths = keras.Input((), dtype="int32", name="lengths")
+       48 
+      287 -    h = encode_moves(boards, clocks, build_cnn(m_cfg, reg), dr
+          -opout)   # 5a + 5b: (B, T, 257)                               
+      288 -    mask = LengthsToMask()(lengths, boards)                   
+          -          # 5c: (B, T)                                        
+      289 -    h = lstm_stack(h, mask, m_cfg, reg)                       
+          -          # 5c: (B, T, 128)                                   
+      290 -    h = TakeAtLength()(h, lengths)                            
+          -          # 5d: (B, 128)                                      
+      291 -    out = head(h, m_cfg, dropout, reg)                        
+          -          # 5e: (B, 2)                                        
+       49 +    h = encode_moves(boards, clocks, build_cnn(m_cfg, reg), dr
+          +opout)   # (B, T, 257)                                        
+       50 +    mask = LengthsToMask()(lengths, boards)                   
+          +          # (B, T)                                            
+       51 +    h = lstm_stack(h, mask, m_cfg, reg)                       
+          +          # (B, T, 64)                                        
+       52 +    out = head(h, m_cfg, dropout, reg)                        
+          +          # (B, T, 2)                                         
+       53 
+       54      return keras.Model({"boards": boards, "clocks": clocks, "l
+           engths": lengths}, out, name=name)
+      294 -                                                              
+      295 -                                                              
+      296 -# --- Layer table --------------------------------------------
+          --------------------------------                               
+      297 -                                                              
+      298 -def layer_table(model):                                       
+      299 -    """All layers of the model in one table, with the CNN open
+          -ed up.                                                        
+      300 -                                                              
+      301 -    model.summary() shows the CNN as a single row; here each o
+          -f its layers gets its own row.                                
+      302 -    B = batch, T = plies in the batch; the CNN works on all B*
+          -T boards at once ("B*T").                                     
+      303 -                                                              
+      304 -    Args:                                                     
+      305 -        model: output of build_model().                       
+      306 -                                                              
+      307 -    Returns:                                                  
+      308 -        pandas DataFrame with columns Layer, Type, Output shap
+          -e, Params, and a total row.                                   
+      309 -    """                                                       
+      310 -    import pandas as pd                                       
+      311 -                                                              
+      312 -    def shape(s, merged=False):                               
+      313 -        dims = ["B*T" if merged else "B"] + ["T" if d is None 
+          -else str(d) for d in s[1:]]                                   
+      314 -        return "(" + ", ".join(dims) + ("," if len(dims) == 1 
+          -else "") + ")"                                                
+      315 -                                                              
+      316 -    rows = []                                                 
+      317 -    for layer in model.layers:                                
+      318 -        if isinstance(layer, keras.Sequential):       # the CN
+          -N, on all B*T boards at once                                  
+      319 -            for inner in layer.layers:                        
+      320 -                rows.append([f"{layer.name} / {inner.name}", t
+          -ype(inner).__name__,                                          
+      321 -                             shape(inner.output.shape, merged=
+          -True), inner.count_params()])                                 
+      322 -        else:                                                 
+      323 -            rows.append([layer.name, type(layer).__name__,    
+      324 -                         shape(layer.output.shape, merged=isin
+          -stance(layer, MergePlies)),                                   
+      325 -                         layer.count_params()])               
+      326 -    table = pd.DataFrame(rows, columns=["Layer", "Type", "Outp
+          -ut shape", "Params"])                                         
+      327 -    total = pd.DataFrame([["Total", "", "", table["Params"].su
+          -m()]], columns=table.columns)                                 
+      328 -    return pd.concat([table, total], ignore_index=True)       
+
+⏺ Quick test: parameter count, output shape, causality, and whether the output
+  carries a Keras mask:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've replaced src/model_twist.py with the short version. It imports the CNN,
+  clock encoding, mask, LSTM stack and head from model_rep, so nothing is
+  registered twice. The only new code is build_model, which has no TakeAtLength
+  and refuses bidirectional: True.
+
+  I ran a quick test on 8 real games and everything came out as expected:
+  - Parameters: 543,554, the same as the unidirectional replication model, so
+    nothing new was added.
+  - Output: (8, 100, 2), one rating pair per ply.
+  - Causality: I changed game 0's boards and clocks after ply 20 to random
+    values. The predictions for plies 0–20 didn't change at all (max difference
+    0.0), and those after ply 20 did (0.049). So the model only uses past moves,
+    which was the first Section 4.3 check.
+  - Keras mask: the output doesn't carry one, so Keras won't apply a second mask
+    on top of the one inside y. I only checked this on a direct model call. The
+    loss test in 4.3 should confirm it during fit.
+  - model_rep.layer_table(model) works on the live model and shows the head at
+    (B, T, 32) and (B, T, 2).
+
+  VS Code warns that "keras" could not be resolved. That's because the editor's
+  interpreter isn't rating_env, not a problem with the code.
+
+  Next is the masked loss and the metrics (4.2), which go in train_live.py.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/notebooks/2_twist.ipynb in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+❯ break 4 Model into separate sections so we can include code inbetween
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Fixing a typo my script introduced ("4.11") and the doubled "from model_rep":
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've split Section 4 of 2_twist.ipynb (notebooks/2_twist.ipynb) into one
+  markdown cell per subsection, each followed by an empty code cell:
+
+  ┌───────────────────┬─────────────────────────────────────────────────────┐
+  │       Cell        │                       Content                       │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │                   │ Short intro: the model is in src/model_twist.py and │
+  │ 4 Model           │  reuses build_cnn, encode_moves, LengthsToMask,     │
+  │                   │ lstm_stack and head from model_rep                  │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │ 4.1 Per-ply       │ Ticked, since model_twist.build_model implements    │
+  │ output            │ it. Empty code cell below                           │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │ 4.2 Masked loss   │ Unchanged. Empty code cell below                    │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │ 4.3 Checks (2a    │ Unchanged. Empty code cell below                    │
+  │ and 2b)           │                                                     │
+  ├───────────────────┼─────────────────────────────────────────────────────┤
+  │ 4.4 Variant 2b:   │ Unchanged, including the settings table. Empty code │
+  │ causal            │  cell below                                         │
+  │ Transformer       │                                                     │
+  └───────────────────┴─────────────────────────────────────────────────────┘
+
+  The intro used to say src/model_live.py and is now updated to
+  src/model_twist.py. Nothing else in the text changed.
+
+  I've already checked the causality and parameter count for 2a in a script
+  (543,554 parameters, outputs up to ply t unchanged). I left those boxes
+  unticked in 4.3 until the checks are code cells in the notebook. I can put
+  them into the empty 4.1 and 4.3 code cells if you want.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/notebooks/2_twist.ipynb in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+❯ what is 4.1 per ply
+
+⏺ Section 4.1 is the change that gives the model a rating estimate after every
+  ply, not just once at the end of the game.
+
+  Replication (one output per game):
+  plies:    1    2    3   ...  42   (pad ... 100)
+  LSTM:    h1   h2   h3   ... h42    h43 ... h100      (B, T, 128)
+                                ↓
+  TakeAtLength picks h42 ──→ head ──→ (White, Black)    (B, 2)
+  The LSTM already produces a hidden state at every ply, but TakeAtLength throws
+  all of them away except the one at the game's last real ply. So the model can
+  only answer "what are the ratings, having seen the whole game?"
+
+  Twist (one output per ply):
+  plies:    1    2    3   ...  42   (pad ... 100)
+  LSTM:    h1   h2   h3   ... h42    h43 ... h100      (B, T, 64),
+  unidirectional
+            ↓    ↓    ↓        ↓      ↓       ↓
+  head:   (W,B)(W,B)(W,B) ... (W,B)  ignored by the loss  (B, T, 2)
+  TakeAtLength is removed and the same head (Dense 32 → LeakyReLU → Dropout →
+  Dense 2) runs on every ply. The output at ply t answers "what are the ratings,
+  having seen the moves up to ply t?" That is the live estimate.
+
+  Why it works:
+  - Same head, same weights at every ply. Dense layers act on the last axis
+    only, so (B, T, 64) → (B, T, 2) with no new parameters (still 543,554).
+  - Only the past at ply t. Because the LSTM is unidirectional, h_t depends only
+    on plies 1..t. With the bidirectional replication model, h_t would already
+    contain the future moves (tested: changing the moves after ply 20 left the
+    outputs up to ply 20 unchanged).
+  - Padding gets outputs too (plies 43–100 above). They're meaningless, and the
+    masked loss in Section 4.2 ignores them.
+
+  This per-ply output is also what makes Section 6 possible: on the test set,
+  take the MAE at ply 1, 2, …, 100 and plot it against the ply number.
+
+  In code, it's the one-line difference in model_twist.py (src/model_twist.py)
+  build_model: there's no h = TakeAtLength()(h, lengths) between lstm_stack and
+  head.
+
+❯ so do we need to write any code here
+
+⏺ You don't need any new model code in 4.1: it's all in model_twist.py
+  (src/model_twist.py). The notebook cell under 4.1 should just build the model
+  and show it, as Section 5 of the replication notebook does for RatingNet. That
+  gives the reader the architecture and proves the output is per ply:
+
+  # Build the live model (2a) and show its layers: the head now runs on every
+  ply -> (B, T, 2)
+  model = model_twist.build_model(CONFIG)
+  display(model_twist.layer_table(model))           # 543,554 parameters, same
+  as the unidirectional replication
+
+  # One batch through the untrained model: a prediction at every ply
+  x, y = datasets["train"][0]
+  y_hat = model(x, training=False)
+  print("input boards", x["boards"].shape, "-> output", tuple(y_hat.shape))   #
+  (32, 100, 8, 8, 12) -> (32, 100, 2)
+  assert tuple(y_hat.shape) == (x["boards"].shape[0],
+  CONFIG["model"]["max_moves"], 2)
+
+  This relies on two things:
+  - import model_twist in the imports cell (it isn't there yet).
+  - layer_table from model_twist, which works because you added it to the from
+    model_rep import ... line. Alternatively, call model_rep.layer_table(model)
+    directly.
+
+  The checks with more substance (causality, padding, parameter count) belong in
+  4.3. Should I add this cell and the import?
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/notebooks/2_twist.ipynb in the
+  IDE. This may or may not be related to the current task.</ide_opened_file>
+
+❯ separate the unidirectional lstm and transformer parts in the notebook
+
+  Ran 3 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ Section 1 mentions "Section 4.4" twice, so the check stopped the script before
+  anything was written. Adjusting:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Three references to the loss still say 4.2: one in Section 3.3 and two in the
+  src docstrings. Updating them to 4.3:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've split Section 4 of 2_twist.ipynb (notebooks/2_twist.ipynb) into a
+  separate part for each model, with the shared loss last:
+
+  ## 4 Model                                   intro: what 2a and 2b share and
+  where they differ
+  ### 4.1 2a: Unidirectional LSTM
+  #### 4.1.1 Model                            your build_model + layer_table
+  cell
+  #### 4.1.2 Checks                           causality, padding, 543,554
+  params, last ply vs. replication   [code]
+  ### 4.2 2b: Causal Transformer
+  #### 4.2.1 Model                            the design list + settings table
+                              [code]
+  #### 4.2.2 Checks                           causality, padding, params ≈ 2a,
+  GPU speed vs. 2a              [code]
+  ### 4.3 Masked loss and metrics (2a and 2b) [code]
+
+  - Checks: the old shared list "4.3 Checks (2a and 2b)" is now two lists, one
+    per model. The 2b list includes the GPU speed comparison, which used to be a
+    sentence at the end of the Transformer cell.
+  - Loss placement: the masked loss and metrics come after both models because
+    both use them and Section 5 (Training) follows directly. I also added the
+    two metric names we chose (mae_elo_average monitored, mae_elo_last logged).
+  - Code cells: every subsection has a code cell after it. Only 4.1.1 has code
+    so far (your cell). The others are empty.
+
+  The renumbering moved the Transformer from 4.4 to 4.2 and the masked loss from
+  4.2 to 4.3. I updated the references to them:
+  - in Section 1, twice
+  - in the TODO line under the Section 2 table
+  - in Section 3.3
+  - in the docstrings of model_twist.py (src/model_twist.py) and
+    load_data_live.py (src/load_data_live.py)
+
+  Section 5 (Training) is unchanged. Its short tests compare 2a with 2b by
+  design, so I left it as one section. If you want, I can split its overfit test
+  and full runs per model too.
+
+❯ <ide_opened_file>The user opened the file
+  /Users/david/Documents/Github/DLiP-Project1/src/train_twist.py in the IDE.
+  This may or may not be related to the current task.</ide_opened_file>
+
+❯ import train_rep in train_twist and change the MAE calculation to average
+  across plies. Also suggest other changes
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ src/train_twist.py is empty, so I'll write it from scratch. It reuses
+  train_rep for the optimizer settings and only replaces the loss and the
+  metrics.
+
+⏺ Write(src/train_twist.py)
+  ⎿  Wrote 160 lines to src/train_twist.py
+       1 """Loss, metrics and compiling for the live model (notebooks/2_t
+         wist.ipynb, Section 4.3).
+       2
+       3 The replication (train_rep) computes the MAE at each game's last
+          ply. The live model predicts
+       4 at every ply, so here the MAE is averaged over all real plies; p
+         added plies do not count.
+       5 Everything else (optimizer, L2 on the layers, callbacks) is the
+         same as in train_rep.
+       6
+     … +154 lines (ctrl+o to expand)
+
+⏺ Compiling twice just to reuse the optimizer is clumsy. I'll build the
+  optimizer directly, with the same settings as train_rep:
+
+⏺ Update(src/train_twist.py)
+  ⎿  Added 4 lines, removed 2 lines
+      153      log = [log] if isinstance(log, str) else list(log)
+      154      names = [val["monitor"].removeprefix("val_")] + [n for n i
+           n log if n != val["monitor"].removeprefix("val_")]
+      155 
+      156 -    model = train_rep.compile_model(model, cfg)       # optimi
+          -zer exactly as in the replication                             
+      157 -    model.compile(optimizer=model.optimizer,                  
+      156 +    # Optimizer exactly as in train_rep.compile_model: Adam, P
+          +yTorch's epsilon 1e-8, no                                     
+      157 +    # weight_decay (the L2 penalty is on the layers, model_rep
+          +.l2_regularizer)                                              
+      158 +    optimizer = keras.optimizers.Adam(learning_rate=cfg["train
+          +ing"]["learning_rate"], epsilon=1e-8)                         
+      159 +    model.compile(optimizer=optimizer,                        
+      160                    loss=LOSSES[cfg["training"]["loss"]](rating_
+           std),
+      161                    metrics=[METRICS[n](rating_std) for n in nam
+           es])
+      162      return model
+
+⏺ Update(src/train_twist.py)
+  ⎿  Added 5 lines
+      20 
+      21  import train_rep
+      22 
+      23 +# Reused unchanged from the replication                        
+      24 +load_config = train_rep.load_config          # CONFIG from note
+         +books/config/*.json                                            
+      25 +load_split_ids = train_rep.load_split_ids    # game IDs per spl
+         +it (+ trial subset)                                            
+      26 +EpochTimer = train_rep.EpochTimer            # seconds per epoc
+         +h in history.csv                                               
+      27 
+      28 +                                                               
+      29  # --- Errors --------------------------------------------------
+          -------------------------------
+      30 
+      31  def _split(y_true):
+
+⏺ Now testing against hand-computed values, then a short fit:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've written src/train_twist.py. It imports train_rep and replaces only the
+  error calculation. The MAE is now averaged over all real plies of the batch,
+  with every ply weighted equally and padding excluded.
+
+  What's in it:
+  - masked_elo_mae (the loss): sum of the Elo errors at the real plies, divided
+    by the number of real plies.
+  - last_ply_elo_abs_error: the error at each game's last real ply, the same
+    number the replication reports.
+  - Two metrics:
+    - MaskedEloMAEMetric → mae_elo_average, the one you monitor. It adds up
+      errors and ply counts over the whole epoch, so a batch of short games
+      doesn't count as much as a batch of long ones.
+    - LastPlyEloMAEMetric → mae_elo_last, logged only, to compare with the
+      replication's val_mae_elo.
+  - compile_model(model, cfg):
+    - Same Adam settings as train_rep.
+    - Picks the loss from CONFIG["training"]["loss"] and the metrics from
+      "monitor" and "log_metrics". "log_metrics" can be a string or a list.
+  - Reused from train_rep: load_config, load_split_ids and EpochTimer.
+
+  Tested:
+
+  ┌───────────────────────────┬─────────────────────────────────────────────┐
+  │           Check           │                   Result                    │
+  ├───────────────────────────┼─────────────────────────────────────────────┤
+  │                           │ 846 Elo average and 1269 at the last ply,   │
+  │ Hand example              │ as expected. Values at padded plies are     │
+  │                           │ ignored.                                    │
+  ├───────────────────────────┼─────────────────────────────────────────────┤
+  │ model.evaluate on 32 real │ identical: 297.347 / 294.082                │
+  │  games vs. NumPy by hand  │                                             │
+  ├───────────────────────────┼─────────────────────────────────────────────┤
+  │                           │ history has val_mae_elo_average and         │
+  │ One epoch of fit          │ val_mae_elo_last, so the callbacks find the │
+  │                           │  monitor                                    │
+  ├───────────────────────────┼─────────────────────────────────────────────┤
+  │ Save and reload           │ identical predictions                       │
+  └───────────────────────────┴─────────────────────────────────────────────┘
+
+  loss is slightly different from mae_elo_average (297.10 vs 297.35). That's
+  expected: the loss averages per batch and adds the L2 penalty, while the
+  metric is exact over the epoch. This is why you monitor the metric.
+
+  Other changes I'd suggest:
+  1. Add train(), new_run_dir() and main() to train_twist.py. Without them you
+     can't do the full GPU run (5.3). Copy train_rep.train and change three
+     lines:
+     - model_twist.build_model instead of model_rep.build_model
+     - train_twist.compile_model instead of train_rep.compile_model
+     - load_data_live.make_datasets instead of load_data.make_datasets
+
+     Reuse train_rep.resume_state and run_utils.make_callbacks unchanged. Name
+     run folders from cfg["twist_name"] and drop --no-clock.
+  2. Put the tests into the empty 4.3 code cell: the hand example and evaluate
+     vs. by hand. Then tick the two 4.3 boxes.
+  3. Save the per-ply test predictions as .npy, not with
+     run_utils.save_predictions. That function expects one prediction per game,
+     shape (n_games, 2). Section 6 needs (120,000, 100, 2), about 96 MB as
+     float32. Store it as .npy alongside lengths and the true ratings, and
+     compute the MAE-per-ply curve from that.
+  4. Import train_twist before calling keras.models.load_model, for resuming or
+     testing. The new loss and metric classes are registered when the module is
+     imported, so loading a checkpoint without it fails.
+  5. Optional: log the MAE at a few fixed plies (for example 10, 20 and 40) as
+     extra metrics. You'd see during training whether early plies improve, not
+     only the average and the last ply. This is cheap to add to METRICS later.
+
+  Should I write the train() / main() part (suggestion 1) next?
+
+❯ implement change 1
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(src/train_twist.py)
+  ⎿  Added 9 lines
+      15  Target format (load_data_live): y_true (B, T, 3) = standardized
+           (White, Black) rating at every
+      16  ply + mask (1 = real ply, 0 = padding). Prediction (model_twist
+          ): y_pred (B, T, 2).
+      17  """
+      18 +import argparse                                                
+      19 +import datetime                                                
+      20 +import json                                                    
+      21 +from pathlib import Path                                       
+      22 +                                                               
+      23  import keras
+      24  from keras import ops
+      25 
+      26 +import load_data_live                                          
+      27 +import model_twist                                             
+      28 +import run_utils                                               
+      29  import train_rep
+      30 +from compact_data import load_compact                          
+      31 
+      32  # Reused unchanged from the replication
+      33  load_config = train_rep.load_config          # CONFIG from note
+          books/config/*.json
+
+⏺ Update(src/train_twist.py)
+  ⎿  Added 1 line, removed 1 line
+      1 -"""Loss, metrics and compiling for the live model (notebooks/2_t
+        -wist.ipynb, Section 4.3).                                       
+      1 +"""Training of the live model (notebooks/2_twist.ipynb, Sections
+        + 4.3 and 5).                                                    
+      2 
+      3  The replication (train_rep) computes the MAE at each game's last
+          ply. The live model predicts
+      4  at every ply, so here the MAE is averaged over all real plies; p
+         added plies do not count.
+
+⏺ Update(src/train_twist.py)
+  ⎿  Added 8 lines
+      11      MaskedEloMAEMetric     the same as a metric, exact over an
+          epoch -> "mae_elo_average"
+      12      LastPlyEloMAEMetric    MAE at the last real ply, as a metri
+          c     -> "mae_elo_last"
+      13      compile_model          Adam as in train_rep, loss and metri
+          cs from CONFIG
+      14 +    new_run_dir            <runs_dir>/<twist_name>_<datetime>/c
+         +heckpoints/                                                    
+      15 +    train                  one run (new or resumed), as train_r
+         +ep.train with the live model and data                          
+      16 +    main                   command line, for the full run on th
+         +e GPU (Section 5.3)                                            
+      17 
+      18 +Command line (same options as train_rep.py, without --no-clock:
+         + the twist is clock only):                                     
+      19 +    python src/train_twist.py --config notebooks/config/twist_t
+         +wist_lstm_v1.json [--trial]                                    
+      20 +        [--epochs N] [--workers N] [--data-dir DIR] [--runs-dir
+         + DIR]                                                          
+      21 +    python src/train_twist.py --resume RUN_DIR [--workers N] [-
+         +-data-dir DIR]                                                 
+      22 +                                                               
+      23  Target format (load_data_live): y_true (B, T, 3) = standardized
+           (White, Black) rating at every
+      24  ply + mask (1 = real ply, 0 = padding). Prediction (model_twist
+          ): y_pred (B, T, 2).
+      25  """
+
+⏺ Now the three functions at the end of the file:
+
+  Read 1 file (ctrl+o to expand)
+
+⏺ Update(src/train_twist.py)
+  ⎿  Added 131 lines
+      182                    loss=LOSSES[cfg["training"]["loss"]](rating_
+           std),
+      183                    metrics=[METRICS[n](rating_std) for n in nam
+           es])
+      184      return model
+      185 +                                                              
+      186 +                                                              
+      187 +# --- Training -----------------------------------------------
+          +--------------------------------                              
+      188 +                                                              
+      189 +def new_run_dir(cfg):                                         
+      190 +    """Create a new run folder <runs_dir>/<twist_name>_<dateti
+          +me>/checkpoints/.                                             
+      191 +                                                              
+      192 +    As train_rep.new_run_dir, but named after cfg["twist_name"
+          +]. Raises FileExistsError if the                              
+      193 +    folder exists (two runs started in the same second), so tw
+          +o runs never share a folder.                                  
+      194 +                                                              
+      195 +    Returns:                                                  
+      196 +        Path of the run folder.                               
+      197 +    """                                                       
+      198 +    dt = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+      199 +    run_dir = Path(cfg["output"]["runs_dir"]) / f"{cfg['twist_
+          +name']}_{dt}"                                                 
+      200 +    (run_dir / "checkpoints").mkdir(parents=True, exist_ok=Fal
+          +se)                                                           
+      201 +    return run_dir                                            
+      202 +                                                              
+      203 +                                                              
+      204 +def train(cfg, data, split_ids, run_dir=None, resume=False, **
+          +dataset_kwargs):                                              
+      205 +    """Train the live model: as train_rep.train, with model_tw
+          +ist, load_data_live and the                                   
+      206 +    per-ply loss. The clock setting comes from cfg["model"]["c
+          +lock"] (the twist is clock only).                             
+      207 +                                                              
+      208 +    Args:                                                     
+      209 +        cfg: the full CONFIG.                                 
+      210 +        data: output of compact_data.load_compact().          
+      211 +        split_ids: {"train": ids, "val": ids, ...} ("test" is 
+          +not used here).                                               
+      212 +        run_dir: run folder (must contain checkpoints/); defau
+          +lt cfg["output"]["run_dir"].                                  
+      213 +        resume: True to continue a stopped run in run_dir from
+          + checkpoints/last.keras (weights                              
+      214 +            and optimizer state) and its history.csv (epoch co
+          +unt, stopping-rule state).                                    
+      215 +        **dataset_kwargs: passed to load_data_live.make_datase
+          +ts, e.g. workers=4.                                           
+      216 +                                                              
+      217 +    Returns:                                                  
+      218 +        (model, history). The model is the one after the last 
+          +epoch; the best one (lowest                                   
+      219 +        cfg["validation"]["monitor"]) is run_dir / "checkpoint
+          +s" / "best.keras".                                            
+      220 +    """                                                       
+      221 +    run_dir = Path(run_dir or cfg["output"]["run_dir"])       
+      222 +    use_clock = cfg["model"]["clock"]                         
+      223 +                                                              
+      224 +    # Stopping-rule state of a stopped run (reads history.csv;
+          + monitor from the config)                                     
+      225 +    state = train_rep.resume_state(run_dir, cfg) if resume els
+          +e None                                                        
+      226 +                                                              
+      227 +    # 1. Seed: when resuming, a different seed per restart epo
+          +ch, so the games are not shuffled                             
+      228 +    #    in the same order as in epoch 1 again                
+      229 +    keras.utils.set_random_seed(cfg["seed"] + (state["initial_
+          +epoch"] if state else 0))                                     
+      230 +                                                              
+      231 +    # 2. Model: new, or the stopped run's last model (the loss
+          + and metric classes of this                                   
+      232 +    #    module are registered, so load_model finds them)     
+      233 +    if state:                                                 
+      234 +        model = keras.models.load_model(run_dir / "checkpoints
+          +" / "last.keras")                                             
+      235 +        print(f"Resuming after epoch {state['initial_epoch']}:
+          + best {state['best']:.2f}, "                                  
+      236 +              f"LR waiting {state['lr_wait']}, early stopping 
+          +waiting {state['es_wait']}", flush=True)                      
+      237 +    else:                                                     
+      238 +        model = compile_model(model_twist.build_model(cfg), cf
+          +g)                                                            
+      239 +                                                              
+      240 +    # 3. Datasets with per-ply targets (train and val only)   
+      241 +    datasets = load_data_live.make_datasets(data, {"train": sp
+          +lit_ids["train"], "val": split_ids["val"]},                   
+      242 +                                            cfg, use_clock, **
+          +dataset_kwargs)                                               
+      243 +                                                              
+      244 +    # 4. Save the config of this run; a resumed run keeps its 
+          +config and notes the restart                                  
+      245 +    if state:                                                 
+      246 +        with open(run_dir / "resumes.txt", "a") as f:         
+      247 +            f.write(f"{datetime.datetime.now():%Y-%m-%d %H:%M:
+          +%S} resumed after epoch "                                     
+      248 +                    f"{state['initial_epoch']}: {state}\n")   
+      249 +    else:                                                     
+      250 +        with open(run_dir / "config.json", "w") as f:         
+      251 +            json.dump(cfg, f, indent=2, default=str)          
+      252 +                                                              
+      253 +    # 5. Callbacks (monitor = cfg["validation"]["monitor"]): E
+          +pochTimer first                                               
+      254 +    callbacks = [EpochTimer()] + run_utils.make_callbacks(run_
+          +dir, cfg, resume=state)                                       
+      255 +                                                              
+      256 +    # 6. Train                                                
+      257 +    history = model.fit(datasets["train"], validation_data=dat
+          +asets["val"],                                                 
+      258 +                        epochs=cfg["training"]["epochs"], call
+          +backs=callbacks,                                              
+      259 +                        initial_epoch=state["initial_epoch"] i
+          +f state else 0)                                               
+      260 +    return model, history                                     
+      261 +                                                              
+      262 +                                                              
+      263 +# --- Command line -------------------------------------------
+          +--------------------------------                              
+      264 +                                                              
+      265 +def main():                                                   
+      266 +    """python src/train_twist.py --config PATH [--trial] [--ep
+          +ochs N] [--workers N]                                         
+      267 +                                 [--data-dir DIR] [--runs-dir 
+          +DIR]                                                          
+      268 +       python src/train_twist.py --resume RUN_DIR [...]       
+      269 +                                                              
+      270 +    Loads the config, the compact data (mmap) and the split, m
+          +akes a new run folder                                         
+      271 +    (<twist_name>_<datetime>) and calls train(). Prints the ru
+          +n folder at the start, so it can be                           
+      272 +    written into the run log. --data-dir and --runs-dir replac
+          +e the Mac paths in the config, so                             
+      273 +    the same config file works on the GPU pod.                
+      274 +    """                                                       
+      275 +    # 1. Command-line options                                 
+      276 +    parser = argparse.ArgumentParser(description="Train the li
+          +ve RatingNet (twist).")                                       
+      277 +    parser.add_argument("--config", help="CONFIG JSON from not
+          +ebooks/config/ (not with --resume)")                          
+      278 +    parser.add_argument("--trial", action="store_true", help="
+          +use CONFIG['trial_size'] games")                              
+      279 +    parser.add_argument("--epochs", type=int, default=None, he
+          +lp="override the number of epochs")                           
+      280 +    parser.add_argument("--workers", type=int, default=1, help
+          +="processes that build batches")                              
+      281 +    parser.add_argument("--data-dir", default=None, help="over
+          +ride cfg['data']['compact_dir']")                             
+      282 +    parser.add_argument("--runs-dir", default=None, help="over
+          +ride cfg['output']['runs_dir']")                              
+      283 +    parser.add_argument("--resume", default=None, metavar="RUN
+          +_DIR",                                                        
+      284 +                        help="continue a stopped run (its conf
+          +ig.json, last.keras, history.csv)")                           
+      285 +    args = parser.parse_args()                                
+      286 +                                                              
+      287 +    # 2. Settings (a resumed run uses its own config.json)    
+      288 +    if args.resume:                                           
+      289 +        cfg = load_config(Path(args.resume) / "config.json")  
+      290 +    elif args.config:                                         
+      291 +        cfg = load_config(args.config)                        
+      292 +    else:                                                     
+      293 +        parser.error("--config is required (or --resume RUN_DI
+          +R)")                                                          
+      294 +    if args.epochs is not None:                               
+      295 +        cfg["training"]["epochs"] = args.epochs               
+      296 +    if args.data_dir is not None:                             
+      297 +        cfg["data"]["compact_dir"] = Path(args.data_dir)      
+      298 +    if args.runs_dir is not None:                             
+      299 +        cfg["output"]["runs_dir"] = Path(args.runs_dir)       
+      300 +                                                              
+      301 +    # 3. Data and split                                       
+      302 +    data = load_compact(cfg["data"]["compact_dir"], mmap=True)
+      303 +    split_ids = load_split_ids(cfg, trial=args.trial)         
+      304 +                                                              
+      305 +    # 4. Run folder: the stopped one, or a new one            
+      306 +    run_dir = Path(args.resume) if args.resume else new_run_di
+          +r(cfg)                                                        
+      307 +    cfg["output"]["run_dir"] = run_dir                        
+      308 +    print("Run folder:", run_dir, flush=True)                 
+      309 +                                                              
+      310 +    # 5. Train                                                
+      311 +    train(cfg, data, split_ids, run_dir=run_dir, resume=bool(a
+          +rgs.resume), workers=args.workers)                            
+      312 +                                                              
+      313 +                                                              
+      314 +if __name__ == "__main__":                                    
+      315 +    main()                                                    
+
+⏺ Testing from the command line: a short trial run, then resuming it.
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ I've added new_run_dir, train and main to src/train_twist.py, so the live
+  model can now be trained from the command line, including on the GPU pod. All
+  three copy the replication's versions, with these differences:
+
+  ┌─────────┬─────────────────────────────────┬──────────────────────────────┐
+  │         │            train_rep            │         train_twist          │
+  ├─────────┼─────────────────────────────────┼──────────────────────────────┤
+  │ Model   │ model_rep.build_model           │ model_twist.build_model      │
+  ├─────────┼─────────────────────────────────┼──────────────────────────────┤
+  │ Compile │ last-ply EloMAE                 │ per-ply loss and metrics     │
+  │         │                                 │ from CONFIG                  │
+  ├─────────┼─────────────────────────────────┼──────────────────────────────┤
+  │ Data    │ load_data.make_datasets         │ load_data_live.make_datasets │
+  ├─────────┼─────────────────────────────────┼──────────────────────────────┤
+  │ Run     │ <replication_name>_clock_<datet │ <twist_name>_<datetime>      │
+  │ folder  │ ime>                            │                              │
+  ├─────────┼─────────────────────────────────┼──────────────────────────────┤
+  │         │                                 │ taken from                   │
+  │ Clock   │ --no-clock option               │ CONFIG["model"]["clock"];    │
+  │         │                                 │ the option is gone           │
+  └─────────┴─────────────────────────────────┴──────────────────────────────┘
+
+  The resume logic (train_rep.resume_state) and the callbacks
+  (run_utils.make_callbacks) are reused unchanged. They already read "monitor"
+  from the config, so early stopping, the learning-rate schedule and best.keras
+  all follow val_mae_elo_average.
+
+  Usage (same options as train_rep.py):
+  python src/train_twist.py --config notebooks/config/twist_twist_lstm_v1.json
+  [--trial] [--epochs N] [--workers N] [--data-dir DIR] [--runs-dir DIR]
+  python src/train_twist.py --resume RUN_DIR
+
+  Tested with a trial config: 128 training and 64 validation games, 2 epochs,
+  run folder in the scratchpad.
+  - New run: it created the run folder, wrote config.json, best.keras /
+    last.keras and TensorBoard logs, and trained 2 epochs.
+  - Resume: --resume RUN_DIR --epochs 3 continued at epoch 3. It printed the
+    restored state ("best 367.16, LR waiting 1, early stopping waiting 1"),
+    wrote resumes.txt and added to history.csv. Loading last.keras worked
+    because the new loss and metric classes are registered when the module is
+    imported.
+  - History columns: history.csv has epoch_seconds, learning_rate, loss,
+    mae_elo_average, mae_elo_last, val_loss, val_mae_elo_average and
+    val_mae_elo_last.
+
+  Before a full run, the notebook's CONFIG cell needs to have been run once.
+  That writes notebooks/config/twist_twist_lstm_v1.json, which --config reads.
+  On the GPU pod, use --data-dir and --runs-dir, as for the replication.
