@@ -1,0 +1,7 @@
+,games,Paper: RatingNet,Ours: RatingNet,Diff: RatingNet,Paper: no clock,Ours: no clock,Diff: no clock,Paper: mean,Ours: mean,Diff: mean
+all,120000,182,209,27,239,234,-5,346,344,-2
+ultrabullet,863,186,212,26,269,272,3,250,288,38
+bullet,24876,182,218,36,274,279,5,340,360,20
+blitz,54526,183,212,29,244,232,-12,378,359,-19
+rapid,37413,182,201,19,207,208,1,305,320,15
+classical,2322,151,168,17,185,204,19,246,242,-4

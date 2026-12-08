@@ -1,6 +1,6 @@
 data
 models/
-runs/
+runs
 __pycache__/
 *.pkl
 *.pth
