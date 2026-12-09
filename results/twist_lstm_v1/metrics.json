@@ -5,7 +5,14 @@
   "n_plies": 7635876,
   "twist_lstm": {
     "mae_all_plies": 221.47918701171875,
-    "mae_last_ply": 204.31381225585938
+    "mae_last_ply": 204.31381225585938,
+    "mae_last_ply_by_time_category": {
+      "ultrabullet": 212.21791076660156,
+      "bullet": 214.10882568359375,
+      "blitz": 205.7987823486328,
+      "rapid": 197.7681884765625,
+      "classical": 167.03631591796875
+    }
   },
   "baseline": {
     "mean_train": 1604.9210098379629,
