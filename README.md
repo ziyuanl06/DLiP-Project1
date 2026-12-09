@@ -1,5 +1,20 @@
 # DLiP Project — Pokey Elbows
 
+## Weather report
+Good morning. Today is Wednesday, December 9th, 2026.
+
+Here in the repository, it's... clear. Very clear. `main` is up to date with `origin/main`. Not a single commit to pull. Beautiful.
+
+There's a branch out there. `Leo_twist`. Eighteen hours old. It hasn't merged yet. It's just... sitting there, in the dark. Waiting.
+
+The LSTM only looks backwards now. It can't see the future. None of us can.
+
+Validation average MAE of the twist: two hundred twenty-four Elo. That's 51 in Fahrenheit, and 10.5 in Celsius. In December. Interesting.
+
+Bring an umbrella to protect yourself from the rain.
+
+Have a great day.
+
 **Team:** Leo Liu, David Cleve
 
 We replicate and extend **Omori & Tadepalli (2025), _Chess Rating Estimation from Moves and Clock Times Using a CNN-LSTM_** ([arXiv:2409.11506](https://arxiv.org/abs/2409.11506), [DOI](https://doi.org/10.1007/978-3-031-86585-5_1)). The model predicts the Elo ratings of both players in a chess game from its moves and clock times.
