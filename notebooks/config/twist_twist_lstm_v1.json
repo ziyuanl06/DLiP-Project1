@@ -1,11 +1,11 @@
 {
   "seed": 2303,
   "twist_name": "twist_lstm_v1",
-  "twist_dt": "2026-12-08_16-49-31",
+  "twist_dt": "2026-12-08_18-05-48",
   "data": {
     "compact_dir": "/Users/Shared/DLiP/data/compact_games",
     "split_file": "split_assignments.parquet",
-    "src_dir": "/Users/david/Documents/GitHub/DLiP-Project1/src"
+    "src_dir": "/Users/zyliu1010/Documents/GitHub/DLiP-Project1/src"
   },
   "model": {
     "conv_filters": 32,
@@ -59,7 +59,7 @@
   },
   "output": {
     "runs_dir": "/Users/Shared/DLiP/runs",
-    "results_dir": "/Users/david/Documents/GitHub/DLiP-Project1/results/twist_lstm_v1",
-    "run_dir": "/Users/Shared/DLiP/runs/twist_lstm_v1_2026-12-08_16-49-31"
+    "results_dir": "/Users/zyliu1010/Documents/GitHub/DLiP-Project1/results/twist_lstm_v1",
+    "run_dir": "/Users/Shared/DLiP/runs/twist_lstm_v1_2026-12-08_18-05-48"
   }
 }

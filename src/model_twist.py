@@ -37,7 +37,7 @@ def build_model(cfg, name="ratingnet_live"):
         keras.Model, inputs {"boards", "clocks", "lengths"}, output (B, T, 2).
         543,554 parameters: the same weights as the unidirectional replication model.
     """
-    assert not cfg["model"]["bidirectional"], "a live model must be unidirectional"
+    assert not cfg["model"]["bidirectional"], "a twist model must be unidirectional"
     m_cfg = cfg["model"]
     dropout = cfg["training"]["dropout"]
     reg = l2_regularizer(cfg)

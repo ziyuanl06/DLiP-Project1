@@ -1,6 +1,6 @@
-"""Training of the live model (notebooks/2_twist.ipynb, Sections 4.3 and 5).
+"""Training of the twist model (notebooks/2_twist.ipynb, Sections 4.3 and 5).
 
-The replication (train_rep) computes the MAE at each game's last ply. The live model predicts
+The replication (train_rep) computes the MAE at each game's last ply. The twist model predicts
 at every ply, so here the MAE is averaged over all real plies; padded plies do not count.
 Everything else (optimizer, L2 on the layers, callbacks) is the same as in train_rep.
 
@@ -12,7 +12,7 @@ Steps:
     LastPlyEloMAEMetric    MAE at the last real ply, as a metric     -> "mae_elo_last"
     compile_model          Adam as in train_rep, loss and metrics from CONFIG
     new_run_dir            <runs_dir>/<twist_name>_<datetime>/checkpoints/
-    train                  one run (new or resumed), as train_rep.train with the live model and data
+    train                  one run (new or resumed), as train_rep.train with the twist model and data
     main                   command line, for the full run on the GPU (Section 5.3)
 
 Command line (same options as train_rep.py, without --no-clock: the twist is clock only):
@@ -31,7 +31,7 @@ from pathlib import Path
 import keras
 from keras import ops
 
-import load_data_live
+import load_data_twist
 import model_twist
 import run_utils
 import train_rep
@@ -202,7 +202,7 @@ def new_run_dir(cfg):
 
 
 def train(cfg, data, split_ids, run_dir=None, resume=False, **dataset_kwargs):
-    """Train the live model: as train_rep.train, with model_twist, load_data_live and the
+    """Train the twist model: as train_rep.train, with model_twist, load_data_live and the
     per-ply loss. The clock setting comes from cfg["model"]["clock"] (the twist is clock only).
 
     Args:
@@ -238,7 +238,7 @@ def train(cfg, data, split_ids, run_dir=None, resume=False, **dataset_kwargs):
         model = compile_model(model_twist.build_model(cfg), cfg)
 
     # 3. Datasets with per-ply targets (train and val only)
-    datasets = load_data_live.make_datasets(data, {"train": split_ids["train"], "val": split_ids["val"]},
+    datasets = load_data_twist.make_datasets(data, {"train": split_ids["train"], "val": split_ids["val"]},
                                             cfg, use_clock, **dataset_kwargs)
 
     # 4. Save the config of this run; a resumed run keeps its config and notes the restart

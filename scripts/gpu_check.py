@@ -12,6 +12,12 @@ checks from Section 5.2 are repeated here, above all the padding check. Plus:
 
 TF32 (a faster, less exact float format on recent NVIDIA GPUs) is switched off for the checks,
 so differences come from the model and not from rounding. Training keeps TensorFlow's default.
+
+A config with "twist_name" (notebooks/2_twist.ipynb, Section 4.1.2) checks the twist model instead:
+543,554 parameters, output (B, T, 2) compared at the real plies only, and causality (a game cut
+after ply k gives the same predictions up to k):
+    python scripts/gpu_check.py --config notebooks/config/twist_twist_lstm_v1.json \
+                                --data-dir ~/data/compact_games
 """
 import argparse
 import os
@@ -33,6 +39,7 @@ import keras
 
 import load_data
 import model_rep
+import model_twist
 import train_rep
 from compact_data import load_compact
 
@@ -72,8 +79,21 @@ def main():
     x, _ = ds[0]
     B, T = x["boards"].shape[:2]
 
+    # Replication or twist model (2_twist.ipynb): expected parameters, output shape, L2 penalties
+    twist = "twist_name" in cfg
+    n_params, out_shape, n_penalties = (543_554, (B, T, 2), 29) if twist else (759_618, (B, 2), 38)
+    print("model:", "twist (per ply)" if twist else "replication")
+    real = np.arange(T)[None, :] < x["lengths"][:, None]               # (B, T) True = real ply
+
+    def diff(a, b):
+        """Max difference of two predictions; twist: only at the real plies of a (padded plies get outputs too)."""
+        if not twist:
+            return np.abs(a - b).max()
+        n = a.shape[1]
+        return np.abs(a - b[:, :n])[real[:, :n]].max()
+
     keras.utils.set_random_seed(cfg["seed"])
-    model = model_rep.build_model(cfg)
+    model = (model_twist if twist else model_rep).build_model(cfg)
 
     # Compiled forward pass, like model.fit / model.predict run it (eager calls are slow on a GPU).
     def compiled(m, device):
@@ -86,9 +106,9 @@ def main():
     predict_gpu = compiled(model, "/GPU:0")
 
     # 2. Parameters and output shape
-    results.append(check("parameters", model.count_params() == 759_618, f"{model.count_params():,}"))
+    results.append(check("parameters", model.count_params() == n_params, f"{model.count_params():,}"))
     out_gpu = predict_gpu(x)
-    results.append(check("output shape", out_gpu.shape == (B, 2), str(out_gpu.shape)))
+    results.append(check("output shape", out_gpu.shape == out_shape, str(out_gpu.shape)))
 
     # 3. Padding on the GPU
     #  a) the padding area (plies >= length) filled with random boards and clocks: if the mask
@@ -100,22 +120,32 @@ def main():
                               rng.integers(0, 2, x["boards"].shape).astype(x["boards"].dtype), x["boards"])
     junk["clocks"] = np.where(pad[:, :, None], rng.normal(size=x["clocks"].shape).astype(x["clocks"].dtype),
                               x["clocks"])
-    d_junk = np.abs(predict_gpu(junk) - out_gpu).max()
+    d_junk = diff(predict_gpu(junk), out_gpu)
     results.append(check("padding ignored on GPU (junk)", d_junk < 1e-5,
                          f"{int(pad.sum()):,} padded plies filled with random values: max difference {d_junk:.1e}"))
     #  b) the same batch cut to its longest game instead of padded to T
     n_max = int(x["lengths"].max())
     short = {"boards": x["boards"][:, :n_max], "clocks": x["clocks"][:, :n_max], "lengths": x["lengths"]}
-    d_short = np.abs(predict_gpu(short) - out_gpu).max()
+    d_short = diff(predict_gpu(short), out_gpu)
     results.append(check("padding ignored on GPU (length)", d_short < 1e-5,
                          f"padded to {n_max} vs. {T} plies: max difference {d_short:.1e}"))
+
+    #  c) twist only, causality: every game cut after ply k = length // 2, as live during a game
+    if twist:
+        k = np.maximum(x["lengths"] // 2, 1).astype("int32")
+        seen = np.arange(T)[None, :] < k[:, None]
+        cut = {"boards": np.where(seen[..., None, None, None], x["boards"], 0),
+               "clocks": np.where(seen[..., None], x["clocks"], 0), "lengths": k}
+        d_cut = np.abs(predict_gpu(cut) - out_gpu)[seen].max()
+        results.append(check("causality on GPU", d_cut < 1e-5,
+                             f"games cut after ply k: max difference {d_cut:.1e} at the plies up to k"))
 
     # 4. GPU vs. CPU, same weights
     d = np.abs(out_gpu - compiled(model, "/CPU:0")(x)).max()
     results.append(check("GPU = CPU", d < 1e-4, f"max difference {d:.1e} (normalized ratings)"))
 
     # 5. Regularization penalties and save / load
-    results.append(check("regularization penalties", len(model.losses) == 38, str(len(model.losses))))
+    results.append(check("regularization penalties", len(model.losses) == n_penalties, str(len(model.losses))))
     with tempfile.TemporaryDirectory() as tmp:
         model.save(Path(tmp) / "check.keras")
         reloaded = keras.models.load_model(Path(tmp) / "check.keras")
@@ -146,7 +176,7 @@ def main():
         predict_gpu(x)
     ms_fwd = (time.time() - t0) / 20 * 1000
     print(f"[INFO] building one batch: {ms_batch:.1f} ms | GPU forward pass (no training): {ms_fwd:.1f} ms")
-    print("       The timed trial epoch (train_rep.py --trial --epochs 2) gives the real step time.")
+    print("       The timed trial epoch (train_rep.py / train_twist.py --trial --epochs 2) gives the real step time.")
 
     print()
     if all(results):
