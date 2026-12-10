@@ -16,7 +16,9 @@ We're headed towards blue skies and golden sunshine.
 
 Everyone, have a great day!
 
-**Team:** Leo Liu, David Cleve
+Leo Liu, David Cleve
+
+## Goal
 
 We replicate and extend **Omori & Tadepalli (2025), _Chess Rating Estimation from Moves and Clock Times Using a CNN-LSTM_** ([arXiv:2409.11506](https://arxiv.org/abs/2409.11506), [DOI](https://doi.org/10.1007/978-3-031-86585-5_1)). The model predicts the Elo ratings of both players in a chess game from its moves and clock times.
 
