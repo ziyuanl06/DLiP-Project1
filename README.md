@@ -1,19 +1,14 @@
 # DLiP Project — Pokey Elbows
 
 ## Weather report
+
 🕶️ Good morning. It's December 10th, 2026, and once again... it's a Thursday.
 
-Here in Amsterdam... some low clouds and fog. Rain coming in from the west. It's going to be wet today. And windy.
-
-Nine, maybe eleven degrees Celsius. Forty-five to fifty-two Fahrenheit.
+Here in Amsterdam... some low clouds and fog. Rain coming in from the west. It's going to be wet today. And windy. Nine, maybe eleven degrees Celsius. Forty-five to fifty-two Fahrenheit.
 
 I'm wearing dark glasses today because I'm seeing the future - and it's looking very bright.
 
-In the repository, `Leo_twist` came in out of the dark. Pull request number thirty-one. It merged. It's in `main` now.
-
-The twist model finished training. It was tested on one hundred twenty thousand games.
-
-Test MAE at the last ply: two hundred four Elo. The replication, which saw everything, both directions: two hundred nine.
+In the repository, `Leo_twist` came in out of the dark. Pull request number thirty-one. It merged. It's in `main` now. The twist model finished training. We tested it on one hundred twenty thousand games. Test MAE at the last ply: two hundred four Elo. The replication, which saw everything, both directions: two hundred nine.
 
 Looking only backwards... and it came out ahead. Isn't that something.
 
@@ -21,9 +16,15 @@ We're headed towards blue skies and golden sunshine.
 
 Everyone, have a great day!
 
-**Team:** Leo Liu, David Cleve
+Leo Liu, David Cleve
+
+## Goal
 
 We replicate and extend **Omori & Tadepalli (2025), _Chess Rating Estimation from Moves and Clock Times Using a CNN-LSTM_** ([arXiv:2409.11506](https://arxiv.org/abs/2409.11506), [DOI](https://doi.org/10.1007/978-3-031-86585-5_1)). The model predicts the Elo ratings of both players in a chess game from its moves and clock times.
+
+## Poster
+
+Link to poster in PowerPoint: [Pokey Elbows Poster.pptx](https://amsuni-my.sharepoint.com/:p:/r/personal/david_cleve_student_uva_nl/Documents/Pokey%20Elbows%20Poster.pptx?d=w6f343fc0d0f949e880270b0fcf1f916e&csf=1&web=1&e=ZjbZmb).
 
 ## Omori & Tadepalli's original task and model
 
@@ -45,23 +46,47 @@ The games come from the [Lichess database](https://database.lichess.org/). The p
 
 The original code stores each game as its own pickle file, about 253 GB in total. We convert them to a compact NumPy format of about 5–6 GB that reproduces the same input tensors exactly, so the whole dataset fits in memory. We split the data by game: 10% for testing, and 20% of the remaining games for validation.
 
-## Our extensions (planned)
+## What we did
 
-- **Keras:** translate the original PyTorch code to Keras.
-- **Unidirectional LSTM:** test whether the model can estimate ratings without seeing the remainder of the game.
-- **Training and validation loss:** the paper does not report these, so we track them to check for overfitting. If we find overfitting, we may adjust the CNN (number of layers, kernel size, padding).
-- (**Per-move evaluation:** correlate the model's predicted rating change after each move with Stockfish's evaluation of the position, to test whether the per-move estimates are reliable.)
-- (**LLM comparison:** prompt GPT-6 Luna through the OpenAI API to rate games, at an estimated cost of about $8 per 100,000 games.)
+1. **Replication** ([`1_replication.ipynb`](notebooks/1_replication.ipynb)): we translated the authors' PyTorch model to Keras and trained it from scratch on our data, with and without clock times.
+2. **Twist** ([`2_twist.ipynb`](notebooks/2_twist.ipynb)): a **live** rating estimate. The original model sees the whole game, including the moves still to come (bidirectional LSTM), before it guesses the ratings, so it only works once the game is over. Our twist model **only sees the moves played so far** (unidirectional LSTM) and gives a new estimate after every move, as a spectator would. It is trained on the average error over all moves, so that its early estimates are good too, not only the final one.
+
+## Results
+
+Test set: 120,000 games. MAE in Elo, lower is better. Mean baseline (predicting the average rating for everyone): 344.
+
+| Model | Test MAE | Notes |
+|---|---:|---|
+| Paper (RatingNet, with clock) | 182 | their data, 2021–2024 |
+| Our **replication** in Keras, bidirectional LSTM, with clock | **209** | stopped early after 43 epochs |
+| Our replication, without clock | 234 | stopped early after 36 epochs |
+| Our **twist:** unidirectional LSTM, with clock (at the last move) | **204** | stopped early after 57 epochs |
+| Our twist (averaged over all moves) | 221 | |
+
+- **Replication vs. the paper:** our error is higher than the paper's in every time control, by 17 (classical) to 36 Elo (bullet).
+- **The twist works as well as the replication.** Seeing only the past moves and training on the average error over all moves costs nothing: at the end of the game, the twist model is even slightly better than the bidirectional replication (4.5 Elo, 95% interval 3.8–5.2), and at least as good in every time control.
+- **Good estimates early in the game.** The twist's error falls quickly with the moves seen and is within 10% of its final error from **ply 18** (move 9) on. The bidirectional replication, given the same partial games, needs ply 27.
+- **Training and validation loss** are tracked for all runs (learning curves in `results/*/figures/`).
+
+### Implications
+
+- **Live tracking of games is possible.** One model, run once per move, can show both players' estimated ratings during the game, e.g. for viewers of a live broadcast or for spotting a mismatched pairing of players. After about 9 moves the estimate is close to what the model knows at the end of the game.
+- **The estimates are a little rough:** an error of about 200 Elo is useful for telling a beginner from an intermediate or master, not for fine distinctions.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `ratingnet/` | The authors' original PyTorch code, unmodified |
-| `notebooks/0_preprocessing.ipynb` | Our pipeline: configuration, pilot run, full run, descriptive statistics, compact format, train/test split |
-| `notebooks/config/` | The saved preprocessing configuration |
-| `scripts/` | Converting, merging and verifying the compact dataset |
-| `src/compact_data.py` | Helpers for the compact format |
+| `notebooks/0_preprocessing.ipynb` | Data pipeline: pilot and full run, descriptive statistics, compact format, train/val/test split |
+| `notebooks/1_replication.ipynb` | Replication: input pipeline, model, checks, training, test, comparison with the paper |
+| `notebooks/2_twist.ipynb` | Twist: live model, training, error per move, recommended move |
+| `notebooks/3_llm_comparison.ipynb`, `final_notebook.ipynb` | LLM comparison and final report (in progress) |
+| `notebooks/config/` | Saved configurations of all runs |
+| `src/` | Data loading, models and training: `*_rep.py` (replication), `*_twist.py` (twist), `compact_data.py`, `run_utils.py` |
+| `scripts/` | Compact dataset (convert, merge, verify); GPU runs (`setup_gpu.sh`, `gpu_check.py`, `gpu_bench.py`, `sync_runs.sh`, `run_status.sh`) |
+| `results/` | Metrics, training histories and figures of the replication and the twist |
+| `chat history/` | Exported AI-assistant conversations |
 
 ## Setup
 
@@ -71,3 +96,10 @@ conda activate rating_env
 ```
 
 Download the monthly `.pgn.zst` files from Lichess and set the paths and months in the configuration cell of [`notebooks/0_preprocessing.ipynb`](notebooks/0_preprocessing.ipynb).
+
+The full training runs use a rented GPU and a config saved by the notebooks:
+
+```bash
+python src/train_rep.py   --config notebooks/config/replication_replication_v1.json [--no-clock]
+python src/train_twist.py --config notebooks/config/twist_twist_lstm_v1.json
+```
