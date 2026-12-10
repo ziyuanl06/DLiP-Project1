@@ -1,19 +1,25 @@
 # DLiP Project — Pokey Elbows
 
 ## Weather report
-Good morning. Today is Wednesday, December 9th, 2026.
+🕶️ Good morning. It's December 10th, 2026, and once again... it's a Thursday.
 
-Here in the repository, it's... clear. Very clear. `main` is up to date with `origin/main`. Not a single commit to pull. Beautiful.
+Here in Amsterdam... some low clouds and fog. Rain coming in from the west. It's going to be wet today. And windy.
 
-There's a branch out there. `Leo_twist`. Eighteen hours old. It hasn't merged yet. It's just... sitting there, in the dark. Waiting.
+Nine, maybe eleven degrees Celsius. Forty-five to fifty-two Fahrenheit.
 
-The LSTM only looks backwards now. It can't see the future. None of us can.
+I'm wearing dark glasses today because I'm seeing the future - and it's looking very bright.
 
-Validation average MAE of the twist: two hundred twenty-four Elo. That's 51 in Fahrenheit, and 10.5 in Celsius. In December. Interesting.
+In the repository, `Leo_twist` came in out of the dark. Pull request number thirty-one. It merged. It's in `main` now.
 
-Bring an umbrella to protect yourself from the rain.
+The twist model finished training. It was tested on one hundred twenty thousand games.
 
-Have a great day.
+Test MAE at the last ply: two hundred four Elo. The replication, which saw everything, both directions: two hundred nine.
+
+Looking only backwards... and it came out ahead. Isn't that something.
+
+We're headed towards blue skies and golden sunshine.
+
+Everyone, have a great day!
 
 **Team:** Leo Liu, David Cleve
 
