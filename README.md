@@ -65,11 +65,8 @@ Test set: 120,000 games. MAE in Elo, lower is better. Mean baseline (predicting 
 
 ### Implications
 
-- **Live tracking of games is possible.** One model, run once per move, can show both players' estimated ratings during the game, e.g. for viewers of a live broadcast or for spotting a mismatched pairing. After about 18 plies the estimate is close to what the model knows at the end of the game.
-- **No separate model per game stage is needed.** The live model is as accurate at the end of the game as the original, so it can replace it.
-- **The estimates are still rough:** an error of about 200 Elo is useful for telling a beginner from a master, not for fine distinctions.
-
-**Still open:** a causal Transformer as a second twist model (designed, not built), the LLM comparison ([`3_llm_comparison.ipynb`](notebooks/3_llm_comparison.ipynb), outline only), and the final report ([`final_notebook.ipynb`](notebooks/final_notebook.ipynb)).
+- **Live tracking of games is possible.** One model, run once per move, can show both players' estimated ratings during the game, e.g. for viewers of a live broadcast or for spotting a mismatched pairing of players. After about 9 moves the estimate is close to what the model knows at the end of the game.
+- **The estimates are a little rough:** an error of about 200 Elo is useful for telling a beginner from an intermediate or master, not for fine distinctions.
 
 ## Repository layout
 
