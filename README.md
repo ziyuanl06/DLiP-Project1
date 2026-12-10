@@ -58,10 +58,10 @@ Test set: 120,000 games. MAE in Elo, lower is better. Mean baseline (predicting 
 | Model | Test MAE | Notes |
 |---|---:|---|
 | Paper (RatingNet, with clock) | 182 | their data, 2021–2024 |
-| **Replication** in Keras, bidirectional LSTM, with clock | **209** | stopped early after 43 epochs |
+| Our **Replication** in Keras, bidirectional LSTM, with clock | **209** | stopped early after 43 epochs |
 | Replication, without clock | 234 | stopped early after 36 epochs |
-| **Twist:** unidirectional LSTM, with clock | **204** at the last move | estimated after every move, stopped early after 57 epochs |
-| Twist | 221 averaged over all moves | |
+| **Twist:** unidirectional LSTM, with clock (at the last move) | **204** | stopped early after 57 epochs |
+| Twist (averaged over all moves) | 221 | |
 
 - **Replication vs. the paper:** our error is higher than the paper's in every time control, by 17 (classical) to 36 Elo (bullet).
 - **The twist works as well as the replication.** Seeing only the past moves and training on the average error over all moves costs nothing: at the end of the game, the twist model is even slightly better than the bidirectional replication (4.5 Elo, 95% interval 3.8–5.2), and at least as good in every time control.
