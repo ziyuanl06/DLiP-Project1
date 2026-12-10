@@ -24,7 +24,7 @@ We replicate and extend **Omori & Tadepalli (2025), _Chess Rating Estimation fro
 
 ## Poster
 
-We are editing the A0 poster together in PowerPoint: [Pokey Elbows Poster.pptx](https://amsuni-my.sharepoint.com/:p:/r/personal/david_cleve_student_uva_nl/Documents/Pokey%20Elbows%20Poster.pptx?d=w6f343fc0d0f949e880270b0fcf1f916e&csf=1&web=1&e=ZjbZmb).
+Link to poster in PowerPoint: [Pokey Elbows Poster.pptx](https://amsuni-my.sharepoint.com/:p:/r/personal/david_cleve_student_uva_nl/Documents/Pokey%20Elbows%20Poster.pptx?d=w6f343fc0d0f949e880270b0fcf1f916e&csf=1&web=1&e=ZjbZmb).
 
 ## Omori & Tadepalli's original task and model
 
@@ -60,8 +60,8 @@ Test set: 120,000 games. MAE in Elo, lower is better. Mean baseline (predicting 
 | Paper (RatingNet, with clock) | 182 | their data, 2021–2024 |
 | **Replication** in Keras, bidirectional LSTM, with clock | **209** | stopped early after 43 epochs |
 | Replication, without clock | 234 | stopped early after 36 epochs |
-| **Twist:** unidirectional LSTM, with clock, at the last move | **204** | estimate after every move, 57 epochs |
-| Twist, averaged over all moves | 221 | |
+| **Twist:** unidirectional LSTM, with clock | **204** at the last move | estimated after every move, stopped early after 57 epochs |
+| Twist | 221 averaged over all moves | |
 
 - **Replication vs. the paper:** our error is higher than the paper's in every time control, by 17 (classical) to 36 Elo (bullet).
 - **The twist works as well as the replication.** Seeing only the past moves and training on the average error over all moves costs nothing: at the end of the game, the twist model is even slightly better than the bidirectional replication (4.5 Elo, 95% interval 3.8–5.2), and at least as good in every time control.
