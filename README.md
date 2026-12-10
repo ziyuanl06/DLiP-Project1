@@ -8,11 +8,12 @@ Here in Amsterdam... some low clouds and fog. Rain coming in from the west. It's
 
 I'm wearing dark glasses today because I'm seeing the future - and it's looking very bright.
 
-In the repository, `Leo_twist` came in out of the dark. Pull request number thirty-one. It merged. It's in `main` now. The twist model finished training. It was tested on one hundred twenty thousand games. Test MAE at the last ply: two hundred four Elo. The replication, which saw everything, both directions: two hundred nine.
+In the repository, `Leo_twist` came in out of the dark. Pull request number thirty-one. It merged. It's in `main` now. The twist model finished training. We tested it on one hundred twenty thousand games. Test MAE at the last ply: two hundred four Elo. The replication, which saw everything, both directions: two hundred nine.
 
 Looking only backwards... and it came out ahead. Isn't that something.
 
 We're headed towards blue skies and golden sunshine.
+
 Everyone, have a great day!
 
 **Team:** Leo Liu, David Cleve
