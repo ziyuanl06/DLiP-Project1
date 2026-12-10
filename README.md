@@ -25,6 +25,10 @@ Everyone, have a great day!
 
 We replicate and extend **Omori & Tadepalli (2025), _Chess Rating Estimation from Moves and Clock Times Using a CNN-LSTM_** ([arXiv:2409.11506](https://arxiv.org/abs/2409.11506), [DOI](https://doi.org/10.1007/978-3-031-86585-5_1)). The model predicts the Elo ratings of both players in a chess game from its moves and clock times.
 
+## Poster
+
+The A0 conference poster is edited together in PowerPoint on SharePoint: [Pokey Elbows Poster.pptx](https://amsuni-my.sharepoint.com/:p:/r/personal/david_cleve_student_uva_nl/Documents/Pokey%20Elbows%20Poster.pptx?d=w6f343fc0d0f949e880270b0fcf1f916e&csf=1&web=1&e=ZjbZmb).
+
 ## Omori & Tadepalli's original task and model
 
 - **Input:** the board position after each move, stored as a `T × 12 × 8 × 8` one-hot tensor (moves × piece types × rows × columns), plus the time left on each player's clock after the move.
