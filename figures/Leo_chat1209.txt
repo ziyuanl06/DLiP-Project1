@@ -1,0 +1,2663 @@
+ ▐▛███▛█   Claude Code v2.1.340
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   ~/Documents/GitHub/DLiP-Project1
+
+
+⏺ The full twist run (2a, unidirectional LSTM with clock) is training on the
+  Vast.ai H200. All checks passed first, and run folders are copied back to the
+  Studio every 30 minutes.
+
+  Checks before the start:
+  - Data: all 7 files arrived and match their checksums.
+  - gpu_check.py, twist config: everything passed:
+    - 543,554 parameters
+    - output (32, 100, 2)
+    - padding ignored
+    - causality on the GPU (max difference 3e-08)
+    - GPU = CPU (6e-08)
+    - 29 L2 penalties
+    - save and load
+    - one validation batch of 512 games
+
+  The run:
+  - Started: 2026-12-08 23:09 UTC.
+  - Run folder: twist_lstm_v1_2026-12-08_23-09-17, log in ~/logs/twist.log on
+    the instance.
+  - Code: matches commit 9c73b21, with the full data, 50 epochs and early
+    stopping.
+  - Speed: 46 ms per step, twice the benchmark's 24 ms. The GPU is only about
+    30% busy because building batches inside the training process slows each
+    step, and this machine's CPU cores are slow. Fixing that would mean changing
+    the code mid-run, so I left it as is. Expect about 20–23 minutes per epoch,
+    so about 19 hours for all 50 epochs, probably 14–16 hours with early
+    stopping. The first epoch should end around 23:30 UTC.
+
+  Sync and status:
+  - The sync runs on the Studio, logging to /Users/Shared/DLiP/runs/sync.log.
+    caffeinate keeps the Mac awake while it runs. The first copy worked.
+  - To see the progress, type:
+  ! LOGS=twist POD_HOST=root@38.80.173.46 POD_PORT=29552 bash 
+  scripts/run_status.sh
+
+  After the run:
+  1. Run one last POD_HOST=root@38.80.173.46 POD_PORT=29552 bash 
+     scripts/sync_runs.sh --once and confirm the checksums.
+  2. Fill in the run log and results tables in 5.4.
+  3. Stop the instance.
+
+  To stop the sync, run pkill -f scripts/sync_runs.sh. I saved the run details
+  and the GPU hosts to avoid as a memory note for future sessions.
+
+  Something to know for 5.3: your trial folder from 21:57,
+  twist_lstm_trial_2026-12-08_21-57-23, now has a complete 5-epoch history.csv,
+  so it looks like you reran the trial run. The 5.3 table still shows the 18:05
+  run, so update it to match whichever run you plot.
+
+✻ Crunched for 2m 59s · done 12:11 AM
+
+※ recap: Goal: train the live twist model for task 2. The full run on the Vast.ai H200 started at 23:09 UTC and syncs to the Studio every 30 minutes. Next, check progress with LOGS=twist POD_HOST=root@38.80.173.46 POD_PORT=29552 bash scripts/run_status.sh.
+  ⎿  Referenced file ../../../.claude/projects/-Users-zyliu1010-Documents-GitHub
+     -DLiP-Project1/memory/twist-full-run-2026-12.md
+  ⎿  Referenced file 
+     ../../../../../private/tmp/claude-501/-Users-zyliu1010-Documents-GitHub-DLi
+     P-Project1/d05aebb4-3896-4b41-a77e-49ef758e8060/tasks/bx75bxbox.output
+  ⎿  Referenced file 
+     ../../../../../private/tmp/claude-501/-Users-zyliu1010-Documents-GitHub-DLi
+     P-Project1/d05aebb4-3896-4b41-a77e-49ef758e8060/tasks/b81ay841k.output
+  ⎿  Referenced file scripts/gpu_bench.py
+  ⎿  Referenced file ../../../.claude/projects/-Users-zyliu1010-Documents-GitHub
+     -DLiP-Project1/memory/local-conda-env.md
+  ⎿  Referenced file 
+     ../../../.claude/projects/-Users-zyliu1010-Documents-GitHub-DLiP-Project1/d
+     05aebb4-3896-4b41-a77e-49ef758e8060/tool-results/befyuok3v.txt
+
+∷ Compacted while idle, before the prompt cache expired · turn off with 
+  "idleCompaction": false in settings.json
+
+❯ hi, give me a debrief of the running                                          
+  ⎿  2 skills available
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ The run stopped partway: the Vast.ai instance went offline around 07:00 UTC
+  this morning, after 21 of 50 epochs. The Mac copy has everything up to epoch
+  20, so we can resume from there.
+
+  What happened
+  - The run trained normally from 23:09 UTC until about 06:11 UTC, when epoch 20
+    finished.
+  - The last sync from the instance succeeded at 06:43 UTC. Every sync since
+    07:13 UTC has failed with "Connection refused", including a manual try just
+    now (09:08 UTC).
+  - "Connection refused" means the SSH service on the instance isn't answering.
+    The usual causes are that the instance was stopped or restarted, or the host
+    took it back (Vast does this to interruptible rentals). A restart can also
+    change the SSH port, so the old command won't work.
+  - At most about one more epoch ran on the instance after the last sync. That
+    part is lost unless the instance comes back with its disk.
+
+  Results so far (validation MAE in Elo)
+
+  ┌───────────┬────────────────────┬──────────┐
+  │   Epoch   │ Average over plies │ Last ply │
+  ├───────────┼────────────────────┼──────────┤
+  │ 0         │ 271.7              │ 258.4    │
+  ├───────────┼────────────────────┼──────────┤
+  │ 5         │ 244.5              │ 229.3    │
+  ├───────────┼────────────────────┼──────────┤
+  │ 10        │ 237.3              │ 219.1    │
+  ├───────────┼────────────────────┼──────────┤
+  │ 15        │ 233.6              │ 215.3    │
+  ├───────────┼────────────────────┼──────────┤
+  │ 19 (best) │ 229.9              │ 213.1    │
+  ├───────────┼────────────────────┼──────────┤
+  │ 20        │ 230.7              │ 212.0    │
+  └───────────┴────────────────────┴──────────┘
+
+  - This is well below the baseline (346.8) and the 5-epoch trial (289.5).
+  - It is still improving, but slowly, by about 1 Elo per epoch. Training MAE
+    (230.0) is close to validation MAE, so there's no sign of overfitting.
+  - Epochs got faster partway through, from about 22 to about 19 minutes from
+    epoch 9 onward.
+
+  What's saved on the Mac in
+  /Users/Shared/DLiP/runs/twist_lstm_v1_2026-12-08_23-09-17/:
+  - history.csv with epochs 0–20
+  - checkpoints/best.keras (epoch 19) and checkpoints/last.keras (epoch 20)
+  - config.json and the TensorBoard logs
+
+  Next steps
+  1. Check the instance's status in the Vast console.
+     - If it's running again, send me the new SSH command (the port may have
+       changed). I'll check whether the run folder survived and resume from the
+       newest checkpoint.
+     - If it's gone, we can resume from the Mac's last.keras (epoch 20) on any
+       GPU. The resume feature passed its test in 5.2, and 29 epochs remain. At
+       about 19 minutes each that's up to about 9 hours, probably less with
+       early stopping.
+  2. If the instance is gone or stopped, nothing more is being charged for
+     compute. A stopped Vast instance can still charge for its disk, so destroy
+     it once we've decided.
+  3. The sync on the Mac is still retrying every 30 minutes, which does no harm.
+     To stop it, run pkill -f scripts/sync_runs.sh.
+
+✻ Churned for 24s · done 10:08 AM
+
+❯ Attempting to schedule your instance. Your GPU is currently in use, and your  
+  instance will not be able to start until it is free again - which could take  
+  anywhere from hours to weeks. You can copy your data directory from this      
+  instance to a new running instance using the copy buttons on the control      
+  panel. See docs for more info.                                                
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+⏺ That message means someone else is renting the H200 now, so the old instance
+  can't restart. Don't wait for it. Rent a new instance and we'll resume from
+  epoch 20; nothing important is lost.
+
+  What to do
+  1. Rent a new instance on Vast.ai.
+     - Pick a whole A100 or H100/H200, not a shared one.
+     - Choose on-demand, not interruptible. An interruptible rental can be taken
+       back by the host, which may be what happened here.
+     - Use the same template and SSH key as before.
+  2. Copy the old instance's data to the new one with the copy button in the
+     Vast control panel, copying /root/. That's quicker than uploading again
+     from the Mac (5.6 GB at 3–5 MB/s took a long time last night). It brings:
+     - the data, ~/data/compact_games
+     - the Python environment, ~/venv
+     - the code, ~/DLiP-Project1
+     - the run folder, which may hold one epoch more than the Mac copy
+
+     If the copy fails or is slow, skip it. I'll set the new instance up from
+     the Mac: install the environment, upload the data and the run folder from
+     the Mac (checkpoint at epoch 20).
+  3. Send me the new SSH command. I'll then:
+     - check the GPU works and the data matches its checksums
+     - resume the run: python src/train_twist.py --resume 
+       ~/runs/twist_lstm_v1_2026-12-08_23-09-17 ...
+     - point the Mac's sync at the new instance
+
+  Remaining time: 29 epochs at about 19 minutes each is at most about 9 hours,
+  probably less if early stopping kicks in. The resume keeps the run's original
+  config and records the restart in resumes.txt.
+
+  Once the new instance is running: destroy the old one, since a stopped
+  instance still charges for its disk.
+
+✻ Crunched for 15s · done 10:10 AM
+
+※ recap: The twist training run (best validation MAE about 230 Elo) stopped after epoch 20 because the H200 was taken. Next, rent an on-demand A100 or H100 on Vast, copy the old instance's data over, and send me the SSH command so I can resume. (turn off recaps in /config)
+
+❯ what is my ssh key again                                                      
+
+⏺ Here is your public key. Paste it into Vast as one line:
+
+  ssh-ed25519 
+  AAAAC3NzaC1lZDI1NTE5AAAAIADImP6VaWTmrkZdL1INa+hJVgF8liNHISULb7PYgk2d 
+  dlip-gpu-pod
+
+  Add it under Account → SSH Keys in Vast before creating the instance. Keys
+  added there are installed automatically on new instances.
+
+  It's the public half of ~/.ssh/id_ed25519.pub on your Mac, so it's safe to
+  paste. Never share ~/.ssh/id_ed25519 (no .pub): that's the private key.
+
+✻ Crunched for 2s · done 10:15 AM
+
+❯ ssh -p 40078 root@5.145.175.103 -L 8080:localhost:8080                        
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The connection works: it's a whole H200 NVL with 224 CPU cores and a 32 GB
+  disk. The copy from the old instance didn't come over, so I'll set it up from
+  the Mac.
+
+  Ran 3 shell commands, searched memories (ctrl+o to expand)
+
+⏺ Now the 5.6 GB of data uploads in the background:
+
+  Ran 4 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ I've set up the new H200 instance, and the training data is uploading now.
+
+  - Done:
+    - The Python environment is installed, and TensorFlow sees the GPU.
+    - The code is copied over; it's identical to what the run started with.
+    - The run folder is copied from the Mac, with checkpoints up to epoch 20.
+    - I stopped the old sync on the Mac, since it was still trying the dead
+      instance.
+  - Uploading: the 5.6 GB of data is going at about 10 MB/s, so it should take
+    about 10 minutes.
+
+  When the upload finishes, I'll check the data against its checksums and run
+  gpu_check.py to test the GPU. If both pass, I'll resume the run from epoch 21
+  and point the Mac's sync at this instance.
+
+✻ Churned for 3m 0s · done 10:19 AM
+
+❯ how's the copying going                                                       
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The copy is a bit over halfway: 3.5 of about 5.9 GB have arrived, after
+  roughly 6 minutes at about 10 MB/s.
+
+  Most of what's left is the rest of boards.npy (5.1 GB). The four smaller files
+  after it total about 0.9 GB. That's roughly 4 more minutes, so it should
+  finish around 10:30 your time.
+
+  After that, I'll check the data against its checksums and run gpu_check.py on
+  the GPU. If both pass, I'll resume training from epoch 21.
+
+✻ Sautéed for 8s · done 10:25 AM
+
+❯ we can safely resume, right?                                                  
+
+  Ran 3 shell commands (ctrl+o to expand)
+⏺ Yes, resuming is safe. I checked the resume code and worked out exactly what
+  it will restore from the Mac copy of the run.
+
+  What carries over
+  - Weights, optimizer state and learning rate: loaded from last.keras. That's
+    epoch 20, the same epoch as the last line of history.csv (both saved at
+    07:11), so they match. The learning rate is still 1e-4 and has never been
+    lowered.
+  - Epoch count: training restarts at epoch 21 of 50.
+  - best.keras: only gets overwritten when validation beats 229.86 (epoch 19).
+  - LR schedule (halves after 5 epochs without improvement): rebuilt from the
+    history. One epoch has gone by without improvement.
+  - Early stopping (stops after 10 epochs without an improvement of at least 1 
+    Elo): the last improvement that big was 230.43 at epoch 17. Epochs 18 and 19
+    improved by less than 1 Elo, so they don't count. That's 3 epochs waiting
+    so far.
+  - History and logs: new epochs are appended to history.csv, and the restart is
+    written to resumes.txt.
+  - Validation split: read from split_assignments.parquet, which is in the
+    checksum check, so validation uses exactly the same games.
+
+  What differs from an uninterrupted run
+  - Shuffle order: the resumed epochs use a different random seed, so batches
+    come in a different order than they would have. That's normal and doesn't
+    bias the result. It just means the run isn't bit-for-bit reproducible.
+  - Lost epoch: the epoch the old instance may have finished after the Mac's
+    last copy is lost and gets redone. That costs about 19 minutes and doesn't
+    change the results.
+
+  I'd mention the interruption and the resume in the 5.4 run log for
+  transparency.
+
+  The upload is at 4.0 of about 5.9 GB and has slowed down a little. Once it
+  finishes, I'll check the data against its checksums and run gpu_check.py, then
+  resume the run.
+
+✻ Worked for 30s · done 10:26 AM
+
+⏺ Background command "Upload training data to new instance" completed (exit code
+  0)
+
+  Ran 1 shell command, searched memories (ctrl+o to expand)
+
+⏺ All passed. Resuming now:
+
+  Ran 1 shell command (ctrl+o to expand)
+  ⎿  Invalid tool parameters
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Meanwhile, I'll restart the Mac's sync pointing at the new instance:
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ The sync is safe; it never deletes anything on the Mac. I'm waiting for the
+  first training steps to confirm the resume worked.
+
+✻ Sautéed for 39s · done 10:30 AM
+
+⏺ Background command "Wait for resumed training to show first steps" completed
+  (exit code 0)
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ The run has resumed on the new H200 and is training again.
+
+  Checks before the restart
+  - All 7 data files match their checksums.
+  - gpu_check.py passed every check again, the same as last night: parameters,
+    padding, causality, GPU = CPU, save and load.
+
+  The resume worked correctly
+  - The log says "Resuming after epoch 21", which counts finished epochs (0–20).
+    Training restarted at Keras's "Epoch 22/50", which is epoch 21 in
+    history.csv.
+  - The restored state is as expected: best 229.86, LR waiting 1, early stopping
+    waiting 3.
+  - The training MAE is about 229 from the first steps. That's where epoch 20
+    ended, so the weights loaded properly. A model starting from scratch would
+    be around 320.
+
+  Speed
+  - It's running at 36 ms/step, faster than the old instance's 46 ms, probably
+    because this machine's CPU cores are faster.
+  - That's about 16 minutes per epoch. The remaining 29 epochs would take about
+    8 hours, so the run will likely end before about 17:30 UTC. Early stopping
+    may end it sooner.
+
+  Sync
+  - The Mac sync now copies from the new instance every 30 minutes.
+  - To check progress, type:
+  ! LOGS=twist POD_HOST=root@5.145.175.103 POD_PORT=40078 bash 
+  scripts/run_status.sh
+
+  You can destroy the old instance (port 29552) now, since its data isn't
+  needed. For the 5.4 run log: the old instance was stopped about 07:00 UTC
+  after epoch 20, and the run resumed at 09:30 UTC on a second H200 NVL.
+  resumes.txt in the run folder records the resume.
+
+✻ Cogitated for 13s · done 10:31 AM
+
+※ recap: We're finishing the twist model's full training, now resumed on a new H200 from epoch 21 and expected to end by about 17:30 UTC. Next, destroy the old Vast instance on port 29552. (turn off recaps in /config)
+
+❯  conda activate /Users/Shared/DLiP/envs/rating_env                            
+
+⏺ Noted. I run every Python command in that environment, activating it at the
+  start of each command, because each command runs in a fresh shell and an
+  activation doesn't carry over. I used it earlier for the resume check on the
+  Mac.
+
+  To have it active in your own terminal, type it there (with a ! in front if
+  you type it here).
+
+✻ Crunched for 2s · done 11:02 AM
+
+❯ how's the training going                                                      
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Training is going well. The first epoch after the resume set a new best.
+
+  ┌─────────────────────────┬─────────┬───────────────┬─────────────────┐
+  │          Epoch          │ Minutes │   Train MAE   │     Val MAE     │
+  ├─────────────────────────┼─────────┼───────────────┼─────────────────┤
+  │ 21                      │ 18.7    │ 230.0         │ 230.7           │
+  ├─────────────────────────┼─────────┼───────────────┼─────────────────┤
+  │ 22 (first after resume) │ 17.4    │ 229.4         │ 228.6, new best │
+  ├─────────────────────────┼─────────┼───────────────┼─────────────────┤
+  │ 23 (running)            │         │ ≈228.3 so far │                 │
+  └─────────────────────────┴─────────┴───────────────┴─────────────────┘
+
+  These epoch numbers count from 1, as run_status.sh shows them. In history.csv,
+  which counts from 0, the new best is epoch 21.
+
+  - Improvement: the new best of 228.6 beats epoch 20's 229.9 by 1.3 Elo. Since
+    that's more than 1 Elo, the early-stopping counter is back to 0, and
+    best.keras was updated.
+  - Last ply: the last-ply MAE during training is now about 211.
+  - Speed: 35 ms/step, about 17.5 minutes per epoch including validation. Epoch
+    23 is almost done.
+  - Health: one training process is running and the GPU is 31% busy, which is
+    normal for this model. Training and validation MAE are still close, so
+    there's no overfitting.
+
+  Remaining time: 27 epochs at about 17.5 minutes is about 8 hours, so it would
+  finish around 18:00 UTC if all 50 epochs run. Early stopping will end it
+  sooner once validation stops improving by at least 1 Elo for 10 epochs in a
+  row.
+
+✻ Brewed for 10s · done 11:02 AM
+
+※ recap: Training the twist model is now on a new H200 after the old instance stopped. It's past epoch 23 of 50 and hit a new best (228.6 validation MAE). Next, destroy the old instance at port 29552 to stop its disk charge. (turn off recaps in /config)
+
+❯ /loop give me a debrief every 30 minutes                                      
+
+⏺ CronCreate(*/30 * * * *: give me a debrief every 30 minutes)
+  ⎿  Scheduled 59ce7e34 (Every 30 minutes, next run 12:35 PM)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I'll give you a debrief every 30 minutes (job 59ce7e34; the first is due
+  around 12:35 your time). Here's the current one:
+
+  Debrief, 11:05 UTC: the run is healthy and on epoch 27 of 50
+
+  ┌───────────────────┬─────────┬───────────┬─────────────┐
+  │       Epoch       │ Minutes │ Train MAE │   Val MAE   │
+  ├───────────────────┼─────────┼───────────┼─────────────┤
+  │ 22                │ 17.4    │ 229.4     │ 228.6       │
+  ├───────────────────┼─────────┼───────────┼─────────────┤
+  │ 23                │ 17.3    │ 228.7     │ 228.5       │
+  ├───────────────────┼─────────┼───────────┼─────────────┤
+  │ 24                │ 16.4    │ 228.2     │ 228.2       │
+  ├───────────────────┼─────────┼───────────┼─────────────┤
+  │ 25                │ 17.0    │ 227.6     │ 227.5, best │
+  ├───────────────────┼─────────┼───────────┼─────────────┤
+  │ 26                │ 16.3    │ 227.0     │ 228.3       │
+  ├───────────────────┼─────────┼───────────┼─────────────┤
+  │ 27 (running, 66%) │         │ ≈225.8    │             │
+  └───────────────────┴─────────┴───────────┴─────────────┘
+
+  - Validation is still improving, by about 0.5 Elo per epoch. Epoch 26 got
+    slightly worse, which is normal epoch-to-epoch noise.
+  - Early stopping (10 epochs without at least 1 Elo improvement): the counter
+    went back to 0 at epoch 25, and one epoch has passed without improvement
+    since.
+  - Learning rate: still 1e-4. It halves after 5 epochs without improvement.
+  - Speed: 36 ms/step, about 17 minutes per epoch. If all 50 epochs run, it
+    finishes around 17:40 UTC.
+  - Sync: working. The Mac has the history up to epoch 26 (25 in history.csv,
+    which counts from 0).
+
+  The job stops when this Claude session closes, expires automatically after 30
+  days, and can be cancelled anytime with CronDelete 59ce7e34.
+
+  Runs until you close this session · For a cloud scheduled task that keeps 
+  running, use /schedule
+
+✻ Cooked for 14s · done 12:06 PM
+
+※ recap: We're finishing the full twist model training, now resumed on a new Vast H200 and at epoch 27 of 50 with a best validation MAE of 227.5. Next, I'll keep sending 30-minute debriefs until it finishes, likely by about 17:40 UTC.
+
+∷ Running scheduled task (Dec 9 12:35pm)
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 11:35 UTC: the run is on epoch 29 of 50, and validation has levelled 
+  off
+
+  ┌───────────────────┬─────────┬───────────┬──────────────┐
+  │       Epoch       │ Minutes │ Train MAE │   Val MAE    │
+  ├───────────────────┼─────────┼───────────┼──────────────┤
+  │ 25                │ 17.0    │ 227.6     │ 227.51, best │
+  ├───────────────────┼─────────┼───────────┼──────────────┤
+  │ 26                │ 16.3    │ 227.0     │ 228.29       │
+  ├───────────────────┼─────────┼───────────┼──────────────┤
+  │ 27                │ 17.6    │ 226.6     │ 227.73       │
+  ├───────────────────┼─────────┼───────────┼──────────────┤
+  │ 28                │ 17.6    │ 226.1     │ 227.55       │
+  ├───────────────────┼─────────┼───────────┼──────────────┤
+  │ 29 (running, 31%) │         │ ≈224.7    │              │
+  └───────────────────┴─────────┴───────────┴──────────────┘
+
+  - Plateau: training MAE keeps falling, by about 0.5 per epoch. Validation has
+    hovered around 227.5–228.3 for three epochs. That's a normal plateau and the
+    gap to training MAE is still small, so it isn't overfitting.
+  - Learning rate: 3 of 5 epochs without improvement. If epochs 29 and 30 don't
+    beat 227.51, the learning rate halves to 5e-5 after epoch 30. That usually
+    brings validation down again.
+  - Early stopping: 3 of 10 epochs without at least 1 Elo improvement. At the
+    earliest it would stop after epoch 35, around 13:40 UTC. Otherwise all 50
+    epochs finish around 17:40 UTC.
+  - Speed and sync: 35 ms/step. The Mac copy is up to date with epoch 28;
+    best.keras is still epoch 25.
+
+✻ Crunched for 14s · done 12:35 PM
+
+※ recap: The twist model is training on the new H200 and is on epoch 29 of 50, with validation flattening around 227.5 Elo MAE. Next, I'll keep sending debriefs every 30 minutes until training stops, at about 13:40 UTC at the earliest or 17:40 UTC at the latest.
+
+∷ Running scheduled task (Dec 9 1:05pm)
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 12:05 UTC: the run is on epoch 31 of 50, and validation is improving 
+  again
+
+  ┌───────────────────┬─────────┬───────────┬─────────────────┐
+  │       Epoch       │ Minutes │ Train MAE │     Val MAE     │
+  ├───────────────────┼─────────┼───────────┼─────────────────┤
+  │ 28                │ 17.6    │ 226.1     │ 227.5           │
+  ├───────────────────┼─────────┼───────────┼─────────────────┤
+  │ 29                │ 17.3    │ 225.6     │ 227.5           │
+  ├───────────────────┼─────────┼───────────┼─────────────────┤
+  │ 30                │ 16.8    │ 225.2     │ 226.3, new best │
+  ├───────────────────┼─────────┼───────────┼─────────────────┤
+  │ 31 (just started) │         │ ≈223.1    │                 │
+  └───────────────────┴─────────┴───────────┴─────────────────┘
+
+  - Plateau over: epoch 30 improved on the best by 1.2 Elo, so the learning rate
+    didn't need to drop. It stays at 1e-4, and best.keras now holds epoch 30.
+  - Early stopping: the counter is back to 0, since the improvement was more
+    than 1 Elo. The earliest it could stop is after epoch 40, around 15:00 UTC.
+    Otherwise all 50 epochs finish around 17:45 UTC.
+  - Health: training MAE keeps falling, and validation is still close to it, so
+    there's no overfitting.
+  - Speed: steady at 35 ms/step, about 17 minutes per epoch.
+
+✻ Churned for 10s · done 1:05 PM
+
+∷ Running scheduled task (Dec 9 1:35pm)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 12:35 UTC: the run is on epoch 32 of 50 and still improving
+
+  ┌───────────────┬─────────┬───────────┬─────────────────┐
+  │     Epoch     │ Minutes │ Train MAE │     Val MAE     │
+  ├───────────────┼─────────┼───────────┼─────────────────┤
+  │ 29            │ 17.3    │ 225.6     │ 227.5           │
+  ├───────────────┼─────────┼───────────┼─────────────────┤
+  │ 30            │ 16.8    │ 225.2     │ 226.3           │
+  ├───────────────┼─────────┼───────────┼─────────────────┤
+  │ 31            │ 16.7    │ 224.7     │ 226.1, new best │
+  ├───────────────┼─────────┼───────────┼─────────────────┤
+  │ 32 (90% done) │         │ ≈223.8    │                 │
+  └───────────────┴─────────┴───────────┴─────────────────┘
+
+  - Validation: epoch 31 set a new best, and best.keras was updated to it. The
+    gain was only 0.2 Elo, so it doesn't count for early stopping, which needs
+    at least 1 Elo.
+  - Early stopping: 1 of 10 epochs without enough improvement. The earliest it
+    could stop is after epoch 40, around 15:00 UTC. Otherwise all 50 epochs
+    finish around 17:45 UTC.
+  - Learning rate: still 1e-4.
+  - Health: the gap between training and validation MAE is about 1.4 Elo, so
+    there's no overfitting. Speed is steady at 35 ms/step.
+
+✻ Cogitated for 11s · done 1:35 PM
+
+※ recap: The twist model's full training resumed on a new H200 and has reached epoch 32 of 50, with the best validation MAE now 226.1. I'll keep sending debriefs every 30 minutes until it finishes, then fill in notebook section 5.4.
+
+❯  conda activate /Users/Shared/DLiP/envs/rating_env                            
+
+⏺ Noted. Every Python command I run on the Mac activates
+  /Users/Shared/DLiP/envs/rating_env first. The training itself runs on the H200
+  instance in its own environment, ~/venv, set up with the same versions.
+
+  The 30-minute debriefs continue as before; the next is due around 13:05 UTC.
+
+✻ Cooked for 1s · done 2:01 PM
+
+∷ Running scheduled task (Dec 9 2:05pm)
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 13:05 UTC: the run is on epoch 34 of 50, and validation is flat again
+
+  ┌───────────────┬─────────┬───────────┬──────────────────────┐
+  │     Epoch     │ Minutes │ Train MAE │       Val MAE        │
+  ├───────────────┼─────────┼───────────┼──────────────────────┤
+  │ 30            │ 16.8    │ 225.2     │ 226.26               │
+  ├───────────────┼─────────┼───────────┼──────────────────────┤
+  │ 31            │ 16.7    │ 224.7     │ 226.09               │
+  ├───────────────┼─────────┼───────────┼──────────────────────┤
+  │ 32            │ 17.3    │ 224.2     │ 226.08, best by 0.01 │
+  ├───────────────┼─────────┼───────────┼──────────────────────┤
+  │ 33            │ 17.0    │ 223.8     │ 227.28               │
+  ├───────────────┼─────────┼───────────┼──────────────────────┤
+  │ 34 (65% done) │         │ ≈223.0    │                      │
+  └───────────────┴─────────┴───────────┴──────────────────────┘
+
+  - Validation: it has stalled around 226.1, while training MAE keeps falling by
+    about 0.5 per epoch. The gap has grown to about 3.5 Elo on epoch 33, the
+    first sign the model is starting to fit the training games more than it
+    generalises. That's mild for now.
+  - Learning rate: 1 of 5 epochs without improvement. If epochs 34–37 don't beat
+    226.08, it halves to 5e-5 after epoch 37.
+  - Early stopping: 3 of 10 epochs without a 1 Elo improvement, counted from
+    epoch 30. It stops after epoch 40 (around 15:00 UTC) unless an epoch gets
+    below about 225.3.
+  - best.keras: holds epoch 32. That's the checkpoint used for testing, so a few
+    worse epochs at the end don't matter.
+  - Speed: 34 ms/step.
+
+✻ Churned for 15s · done 2:05 PM
+
+※ recap: The full twist model run resumed on a new H200 and is on epoch 34 of 50, with a best validation MAE of 226.1 Elo. Next, I'll keep posting 30-minute debriefs until early stopping or epoch 50, likely between 15:00 and 17:45 UTC.
+
+∷ Running scheduled task (Dec 9 2:35pm)
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 13:35 UTC: the run is on epoch 36 of 50, and epoch 35 set a new best
+
+  ┌───────────────┬─────────┬───────────┬──────────────────┐
+  │     Epoch     │ Minutes │ Train MAE │     Val MAE      │
+  ├───────────────┼─────────┼───────────┼──────────────────┤
+  │ 32            │ 17.3    │ 224.2     │ 226.08           │
+  ├───────────────┼─────────┼───────────┼──────────────────┤
+  │ 33            │ 17.0    │ 223.8     │ 227.28           │
+  ├───────────────┼─────────┼───────────┼──────────────────┤
+  │ 34            │ 16.9    │ 223.5     │ 226.15           │
+  ├───────────────┼─────────┼───────────┼──────────────────┤
+  │ 35            │ 16.9    │ 223.1     │ 225.29, new best │
+  ├───────────────┼─────────┼───────────┼──────────────────┤
+  │ 36 (39% done) │         │ ≈221.4    │                  │
+  └───────────────┴─────────┴───────────┴──────────────────┘
+
+  - New best: 225.29, so best.keras now holds epoch 35. The learning-rate
+    counter went back to 0, and the rate stays at 1e-4.
+  - Early stopping: this improvement missed the required 1 Elo by just 0.03. It
+    needed to get below 225.26, which is 1 Elo better than epoch 30. So 5 of 10
+    epochs have now passed without enough improvement.
+    - If epochs 36–40 stay above 225.26, the run stops after epoch 40, at about
+      15:00 UTC.
+    - If one gets below it, the counter resets and the run continues, at most
+      until epoch 50 (about 17:45 UTC).
+  - Health: the gap between training and validation MAE is about 2 Elo, so
+    there's no real overfitting. Speed is steady at 35 ms/step.
+
+✻ Sautéed for 16s · done 2:35 PM
+
+※ recap: The twist model's full training resumed on a new H200 and is at epoch 36 of 50, with a best validation MAE of 225.3 Elo. Next, it stops early after epoch 40 (around 15:00 UTC) or finishes by 17:45.
+
+∷ Running scheduled task (Dec 9 3:05pm)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 14:05 UTC: the run is on epoch 38 of 50, and early stopping is 
+  getting close
+
+  ┌───────────────┬─────────┬───────────┬──────────────┐
+  │     Epoch     │ Minutes │ Train MAE │   Val MAE    │
+  ├───────────────┼─────────┼───────────┼──────────────┤
+  │ 35            │ 16.9    │ 223.1     │ 225.29, best │
+  ├───────────────┼─────────┼───────────┼──────────────┤
+  │ 36            │ 17.1    │ 222.6     │ 225.87       │
+  ├───────────────┼─────────┼───────────┼──────────────┤
+  │ 37            │ 16.8    │ 222.3     │ 225.6        │
+  ├───────────────┼─────────┼───────────┼──────────────┤
+  │ 38 (16% done) │         │ ≈220.8    │              │
+  └───────────────┴─────────┴───────────┴──────────────┘
+
+  - Early stopping: 7 of 10 epochs without at least 1 Elo improvement. Unless
+    epoch 38, 39 or 40 gets below 225.26, the run stops after epoch 40, at about
+    15:00 UTC. Each epoch's validation has been landing between 225.3 and 226,
+    so stopping is likely.
+  - Learning rate: 2 of 5 epochs without beating 225.29. The rate only halves
+    after epoch 40, so if early stopping fires first, the run never trains at a
+    lower rate.
+  - best.keras: still holds epoch 35 (225.29). That's the checkpoint you'd test
+    with.
+  - Health: the gap between training and validation MAE has grown to about 3
+    Elo, which is still mild. Speed is 31–35 ms/step.
+
+  After the run ends, I'll do a final sync and compare checksums between the
+  instance and the Mac. Then you can destroy the instance.
+
+✻ Worked for 14s · done 3:05 PM
+
+∷ Running scheduled task (Dec 9 3:35pm)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 14:35 UTC: epoch 39 of 50 is in validation, and the run will probably
+  stop after epoch 40
+
+  ┌────────────────────────────────┬─────────┬───────────┬──────────────┐
+  │             Epoch              │ Minutes │ Train MAE │   Val MAE    │
+  ├────────────────────────────────┼─────────┼───────────┼──────────────┤
+  │ 35                             │ 16.9    │ 223.1     │ 225.29, best │
+  ├────────────────────────────────┼─────────┼───────────┼──────────────┤
+  │ 36                             │ 17.1    │ 222.6     │ 225.87       │
+  ├────────────────────────────────┼─────────┼───────────┼──────────────┤
+  │ 37                             │ 16.8    │ 222.3     │ 225.58       │
+  ├────────────────────────────────┼─────────┼───────────┼──────────────┤
+  │ 38                             │ 16.3    │ 222.2     │ 227.51       │
+  ├────────────────────────────────┼─────────┼───────────┼──────────────┤
+  │ 39 (training done, validating) │         │ ≈221.2    │              │
+  └────────────────────────────────┴─────────┴───────────┴──────────────┘
+
+  - Early stopping: 8 of 10 epochs without at least 1 Elo improvement. Epoch 39
+    or 40 would need to get below 225.26 to keep the run going. Validation has
+    been between 225.3 and 227.5, so the run will most likely stop after epoch 
+    40, at about 15:00 UTC.
+  - Validation is bouncing: it went to 227.51 on epoch 38 while training MAE
+    kept falling. With the gap at about 5 Elo, that's mild overfitting starting.
+    Stopping here, and testing with the epoch 35 checkpoint, is the right
+    outcome.
+  - best.keras: holds epoch 35, with val MAE 225.29 over all plies.
+  - Speed: 32 ms/step.
+
+  Next: in the first debrief after the run stops, I'll do a final sync to the
+  Mac, check that the files on both sides match, and copy the training log over.
+  After that you can destroy the instance.
+
+✻ Baked for 17s · done 3:35 PM
+
+※ recap: The full training run resumed on a new H200 and is finishing; it will probably stop at epoch 40 around 15:00 UTC, best validation MAE 225.29. Next, I'll copy the final results to the Mac and check they match, then you can destroy the instance.
+
+∷ Running scheduled task (Dec 9 4:05pm)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 15:05 UTC: the run didn't stop. Epoch 40 set a clear new best, and 
+  it's now on epoch 41 of 50
+
+  ┌───────────────┬─────────┬───────────┬──────────────────┬───────────────┐
+  │     Epoch     │ Minutes │ Train MAE │     Val MAE      │ Val, last ply │
+  ├───────────────┼─────────┼───────────┼──────────────────┼───────────────┤
+  │ 37            │ 16.8    │ 222.3     │ 225.58           │ 209.1         │
+  ├───────────────┼─────────┼───────────┼──────────────────┼───────────────┤
+  │ 38            │ 16.3    │ 222.2     │ 227.51           │ 213.3         │
+  ├───────────────┼─────────┼───────────┼──────────────────┼───────────────┤
+  │ 39            │ 16.1    │ 221.6     │ 226.08           │ 209.1         │
+  ├───────────────┼─────────┼───────────┼──────────────────┼───────────────┤
+  │ 40            │ 17.5    │ 221.2     │ 224.21, new best │ 206.0         │
+  ├───────────────┼─────────┼───────────┼──────────────────┼───────────────┤
+  │ 41 (81% done) │         │ ≈220.7    │                  │               │
+  └───────────────┴─────────┴───────────┴──────────────────┴───────────────┘
+
+  - Early stopping is off the table: epoch 40 beat the 225.26 threshold by 1.05
+    Elo, so the counter went back to 0. Ten more epochs would be needed to
+    trigger it, and only 9 remain. The run will train all 50 epochs and finish 
+    around 17:40 UTC.
+  - best.keras: now holds epoch 40. The learning-rate counter also went back to
+    0, and the rate is still 1e-4. It only halves if 5 epochs in a row fail to
+    beat 224.21.
+  - Overfitting worry eased: the gap to training MAE is back to about 3 Elo, so
+    epoch 38's 227.5 was just noise.
+  - Speed: 34 ms/step.
+
+✻ Crunched for 17s · done 4:05 PM
+
+∷ Running scheduled task (Dec 9 4:35pm)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 15:35 UTC: the run is on epoch 43 of 50, with validation steady 
+  around 224.2–224.6
+
+  ┌───────────────┬─────────┬───────────┬──────────────┬───────────────┐
+  │     Epoch     │ Minutes │ Train MAE │   Val MAE    │ Val, last ply │
+  ├───────────────┼─────────┼───────────┼──────────────┼───────────────┤
+  │ 40            │ 17.5    │ 221.2     │ 224.21, best │ 206.0         │
+  ├───────────────┼─────────┼───────────┼──────────────┼───────────────┤
+  │ 41            │ 16.9    │ 220.8     │ 224.24       │ 205.8         │
+  ├───────────────┼─────────┼───────────┼──────────────┼───────────────┤
+  │ 42            │ 16.8    │ 220.4     │ 224.57       │ 206.8         │
+  ├───────────────┼─────────┼───────────┼──────────────┼───────────────┤
+  │ 43 (53% done) │         │ ≈219.6    │              │               │
+  └───────────────┴─────────┴───────────┴──────────────┴───────────────┘
+
+  - Validation: level around 224.2–224.6. Epoch 41 missed the best by just 0.03,
+    so best.keras still holds epoch 40.
+  - Learning rate: 2 of 5 epochs without beating 224.21. If epochs 43–45 don't
+    beat it either, the rate halves to 5e-5 after epoch 45. The last 5 epochs
+    would then train at the lower rate, which often gains another Elo or so.
+  - Early stopping: can no longer trigger, so all 50 epochs will run. The end is
+    about 17:40 UTC.
+  - Health: the gap between training and validation MAE is about 4 Elo, which is
+    fine. Speed is 36 ms/step.
+
+✻ Sautéed for 17s · done 4:35 PM
+
+※ recap: You're training the full twist model, now resumed on a new H200 and on epoch 43 of 50, with the best validation MAE at 224.2. Next, when it finishes around 17:40 UTC, I'll do a final sync to the Mac and check the files match.
+
+∷ Running scheduled task (Dec 9 5:05pm)
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 16:05 UTC: the run is on epoch 45 of 50, and the learning rate will 
+  probably halve next
+
+  ┌───────────────┬─────────┬───────────┬──────────────┬───────────────┐
+  │     Epoch     │ Minutes │ Train MAE │   Val MAE    │ Val, last ply │
+  ├───────────────┼─────────┼───────────┼──────────────┼───────────────┤
+  │ 40            │ 17.5    │ 221.2     │ 224.21, best │ 206.0         │
+  ├───────────────┼─────────┼───────────┼──────────────┼───────────────┤
+  │ 41            │ 16.9    │ 220.8     │ 224.24       │ 205.8         │
+  ├───────────────┼─────────┼───────────┼──────────────┼───────────────┤
+  │ 42            │ 16.8    │ 220.4     │ 224.57       │ 206.8         │
+  ├───────────────┼─────────┼───────────┼──────────────┼───────────────┤
+  │ 43            │ 17.5    │ 220.0     │ 224.49       │ 206.6         │
+  ├───────────────┼─────────┼───────────┼──────────────┼───────────────┤
+  │ 44            │ 16.5    │ 219.6     │ 224.25       │ 206.4         │
+  ├───────────────┼─────────┼───────────┼──────────────┼───────────────┤
+  │ 45 (31% done) │         │ ≈217.9    │              │               │
+  └───────────────┴─────────┴───────────┴──────────────┴───────────────┘
+
+  - Learning rate: 4 of 5 epochs without beating 224.21. Unless epoch 45 does,
+    the rate halves to 5e-5 after it. Epochs 46–50 then train at the lower rate,
+    which may gain a little more.
+  - Validation: flat. Epochs 41–44 all land within 0.4 Elo of the best, so the
+    model is near its limit at this learning rate. best.keras still holds
+    epoch 40.
+  - Health: training MAE keeps falling, and the gap is about 4.6 Elo, which is
+    still mild. Speed is 34 ms/step.
+  - End: about 17:40 UTC. Early stopping can't trigger any more.
+
+✻ Churned for 18s · done 5:05 PM
+
+❯  conda activate /Users/Shared/DLiP/envs/rating_env                            
+
+⏺ Noted. I use /Users/Shared/DLiP/envs/rating_env for every Python command on
+  the Mac, activating it each time. That's how I'll run the post-run work on the
+  Mac:
+  - the final sync and the checksum comparison
+  - loading best.keras for the 5.4 results
+
+  The training on the H200 keeps using the instance's own ~/venv, which has the
+  same versions. The next debrief is due around 16:35 UTC.
+
+✻ Worked for 2s · done 5:27 PM
+
+❯ how's the training going                                                      
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Status, 16:28 UTC: the run is on epoch 46 of 50, and the learning rate has 
+  just been halved
+
+  ┌──────────────┬─────────┬──────────────┬────────────────┬──────────────┐
+  │    Epoch     │ Minutes │  Train MAE   │    Val MAE     │  Val, last   │
+  │              │         │              │                │     ply      │
+  ├──────────────┼─────────┼──────────────┼────────────────┼──────────────┤
+  │ 40           │ 17.5    │ 221.2        │ 224.21, best   │ 206.0        │
+  ├──────────────┼─────────┼──────────────┼────────────────┼──────────────┤
+  │ 41–44        │ ≈17     │ 220.8 →      │ 224.24 –       │ 205.8 –      │
+  │              │ each    │ 219.6        │ 224.57         │ 206.8        │
+  ├──────────────┼─────────┼──────────────┼────────────────┼──────────────┤
+  │ 45           │ 16.6    │ 219.2        │ 224.54         │ 208.6        │
+  ├──────────────┼─────────┼──────────────┼────────────────┼──────────────┤
+  │ 46 (71%      │         │ ≈215.7       │                │              │
+  │ done)        │         │              │                │              │
+  └──────────────┴─────────┴──────────────┴────────────────┴──────────────┘
+
+  - Learning rate: epoch 45 was the fifth epoch in a row without beating 224.21,
+    so the rate dropped from 1e-4 to 5e-5. Training MAE immediately fell about
+    3.5 Elo, to about 215.7. That's the usual effect of a lower rate.
+  - Coming up: epoch 46's validation result, in about 5 minutes. If validation
+    also drops, best.keras moves past epoch 40; if not, the lower rate is mostly
+    helping the model fit the training games. Both are possible at this point.
+  - End: about 17:40 UTC, after epoch 50.
+  - Health: speed is 35 ms/step. The GPU is at 46% now, higher because the lower
+    learning rate doesn't change the work per step; it's just normal variation.
+
+✻ Cooked for 18s · done 5:28 PM
+
+※ recap: The twist model's full training run is on epoch 46 of 50 on the H200, with a best validation MAE of 224.2 and the learning rate just halved. Once it finishes around 17:40 UTC, I'll sync it to the Mac and verify the files.
+
+∷ Running scheduled task (Dec 9 5:35pm)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 16:35 UTC: the lower learning rate is working. Epoch 46 set a new 
+  best, and the run is on epoch 47 of 50
+
+  ┌──────────────┬──────┬───────────┬──────────────────┬──────────────────┐
+  │    Epoch     │  LR  │ Train MAE │     Val MAE      │  Val, last ply   │
+  ├──────────────┼──────┼───────────┼──────────────────┼──────────────────┤
+  │ 40           │ 1e-4 │ 221.2     │ 224.21           │ 206.0            │
+  ├──────────────┼──────┼───────────┼──────────────────┼──────────────────┤
+  │ 44           │ 1e-4 │ 219.6     │ 224.25           │ 206.4            │
+  ├──────────────┼──────┼───────────┼──────────────────┼──────────────────┤
+  │ 45           │ 1e-4 │ 219.2     │ 224.54           │ 208.6            │
+  ├──────────────┼──────┼───────────┼──────────────────┼──────────────────┤
+  │ 46           │ 5e-5 │ 215.7     │ 223.27, new best │ 204.9, also best │
+  ├──────────────┼──────┼───────────┼──────────────────┼──────────────────┤
+  │ 47 (3% done) │ 5e-5 │ ≈216.8    │                  │                  │
+  └──────────────┴──────┴───────────┴──────────────────┴──────────────────┘
+
+  - Validation: halving the learning rate cut it by about 1 Elo, after five flat
+    epochs. best.keras now holds epoch 46. Validation across all plies is
+    223.27, and at the last ply it's 204.9.
+  - Overfitting: the gap between training and validation MAE is about 7.5 Elo.
+    It widened mostly because training MAE dropped sharply at the lower rate.
+    Validation still improved, so it's not a problem, but worth watching over
+    the last 4 epochs.
+  - Remaining: epochs 47–50 at 5e-5. The run ends around 17:40 UTC. Then I'll do
+    the final sync and checksum comparison.
+
+  Compared with your earlier references, the best is now 223.3 Elo across all
+  plies, against the baseline's 346.8 and the 5-epoch trial run's 289.5.
+
+✻ Churned for 18s · done 5:35 PM
+
+❯ why this unidirectional LSTM seems to be better than bidirectional            
+
+  Ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ It isn't clearly better. The unidirectional model is about 3 Elo ahead on one
+  of its two metrics and well behind on the other.
+
+  Comparison (both with clock, same validation games, best epoch)
+
+  ┌───────────────────────┬──────────────────────────────────┬─────────────┐
+  │         Model         │          What is scored          │  Best val   │
+  │                       │                                  │     MAE     │
+  ├───────────────────────┼──────────────────────────────────┼─────────────┤
+  │ Replication           │ one prediction per game, after   │ 207.9       │
+  │ (bidirectional)       │ reading the whole game           │ (epoch 40)  │
+  ├───────────────────────┼──────────────────────────────────┼─────────────┤
+  │ Twist                 │ prediction at the last ply       │ 204.9       │
+  │ (unidirectional)      │                                  │ (epoch 46)  │
+  ├───────────────────────┼──────────────────────────────────┼─────────────┤
+  │ Twist                 │ average over all plies           │ 223.3       │
+  │ (unidirectional)      │                                  │             │
+  └───────────────────────┴──────────────────────────────────┴─────────────┘
+
+  - Average over all plies: 223.3 is worse than the bidirectional 207.9, but
+    those aren't the same question. It includes early plies where the model has
+    seen only a few moves, so of course it's worse.
+  - Last ply: this is the fair comparison, since both models have then seen the
+    whole game. Here the unidirectional model is about 3 Elo better. That's
+    surprising, because a bidirectional model sees at least as much and should
+    do at least as well.
+
+  Likely reasons, most important first
+
+  1. More training signal per game. The replication model gets one target per
+     game. The twist model gets one at every ply, so up to 100 targets per game,
+     and each one says "predict the rating from what you've seen so far". That
+     means:
+     - many more gradients per game
+     - short gradient paths through the LSTM: a target at ply 20 only needs to
+       flow back through 20 steps
+     - a strong regulariser, because the hidden state must carry a useful rating
+       estimate at every step
+
+     This kind of per-step supervision, sometimes called deep supervision, is
+     known to make recurrent networks easier to train. The last-ply prediction
+     benefits from that.
+  2. Different learning-rate history. The twist run got a learning-rate halving
+     at epoch 46, worth about 1 Elo. I'd need to check whether the replication
+     run's rate was ever lowered; its history shows 1e-4 at its best epoch. So
+     part of the gap may come from the schedule, not the direction.
+  3. Noise. Each model is a single run, so 3 Elo is within what a different
+     random seed or a different stopping epoch can produce. Two further caveats:
+     - the twist's best epoch was chosen by the average metric, not the last-ply
+       one
+     - validation is noisy from one epoch to the next: the twist's last-ply MAE
+       moved between 204.9 and 208.6 over epochs 40–46
+
+  What to claim in the report
+
+  - On validation, the unidirectional model is at least as good as the
+    bidirectional replication model once the whole game is seen. So restricting
+    the model to past moves costs nothing at the end of the game, and the model
+    gains live predictions at every ply.
+  - Don't claim "better". To support that, compare both models' best checkpoints
+    on the test set with a bootstrap confidence interval for the difference.
+    That's cheap, since it only needs predictions, not retraining. If the
+    interval includes 0, report them as equivalent.
+  - A clean way to separate reason 1 from the direction itself would be a
+    bidirectional model trained with the same per-ply loss. But a bidirectional
+    model can't make causal per-ply predictions (it would see future moves), so
+    that's out of scope. Mention it as a limitation instead.
+
+✻ Crunched for 26s · done 5:46 PM
+
+※ recap: We're finishing the full unidirectional (twist) training run on the H200; it's on its last epochs, with the best validation so far at 223.3 Elo averaged over plies. When it finishes around 17:40 UTC, I'll sync the results to the Mac and check the files match.
+
+∷ Running scheduled task (Dec 9 6:05pm)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 17:05 UTC: the run is on epoch 48 of 50, and epoch 47 set another new
+  best
+
+  ┌───────────────┬──────┬───────────┬──────────────┬───────────────┐
+  │     Epoch     │  LR  │ Train MAE │   Val MAE    │ Val, last ply │
+  ├───────────────┼──────┼───────────┼──────────────┼───────────────┤
+  │ 45            │ 1e-4 │ 219.2     │ 224.54       │ 208.6         │
+  ├───────────────┼──────┼───────────┼──────────────┼───────────────┤
+  │ 46            │ 5e-5 │ 215.7     │ 223.27       │ 204.9         │
+  ├───────────────┼──────┼───────────┼──────────────┼───────────────┤
+  │ 47            │ 5e-5 │ 215.2     │ 222.18, best │ 204.6, best   │
+  ├───────────────┼──────┼───────────┼──────────────┼───────────────┤
+  │ 48 (80% done) │ 5e-5 │ ≈214.4    │              │               │
+  └───────────────┴──────┴───────────┴──────────────┴───────────────┘
+
+  - Validation: the lower learning rate keeps helping, with about 1 more Elo
+    gained. best.keras now holds epoch 47.
+    - At the last ply, 204.6 compares with the bidirectional replication model's
+      207.9 (see my last answer before claiming the unidirectional model is
+      better).
+  - Overfitting: the gap between training and validation MAE is about 7 Elo.
+    It's stable, and validation is still falling, so it's not a problem.
+  - Remaining: epochs 48–50 at about 17.5 minutes each. The run ends around
+    17:45 UTC.
+
+  After it finishes, I'll do the final sync, compare checksums between the
+  instance and the Mac, and copy the training log. Then you can destroy the
+  instance.
+
+✻ Churned for 18s · done 6:05 PM
+
+❯ Does it make sense to train some extra epochs?                                
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Yes, a few more epochs make sense. I'd extend to 65 epochs and leave early
+  stopping on, with one caveat about the comparison with the bidirectional
+  model.
+
+  Why it makes sense
+  - Still improving: validation is still falling at 5e-5, by about 1 Elo per
+    epoch on epochs 46 and 47. The run hasn't converged; it's being cut off by
+    the 50-epoch limit.
+  - Lower-rate phase only just started: the learning-rate rule hasn't run its
+    course. Only one reduction has happened so far. Two drops at the end often
+    gain another 1–2 Elo.
+  - Little risk of making things worse:
+    - best.keras only changes when validation improves, so the extra epochs
+      can't hurt the selected model.
+    - Early stopping (10 epochs without 1 Elo) stays active, so the run stops
+      itself once the gains end.
+    - Overfitting is still mild: the gap is about 7 Elo and stable.
+
+  Caveat: the comparison with the replication model
+
+  The bidirectional replication run (with clock) stopped after 43 epochs, still
+  at learning rate 1e-4 with no reduction. Its validation was also still moving:
+  the best was 207.9 at epoch 39 of 43.
+
+  If the twist model gets 65 epochs and two rate drops, part of its last-ply
+  advantage just comes from more training. You have two honest options:
+  - Present the two as separate experiments. Mention the different training
+    lengths in the report, and don't claim the unidirectional model is better.
+  - For a fair comparison, also resume the replication run to the same epoch
+    limit. It has checkpoints and resumes.txt, and the same resume code works.
+    This costs more GPU time.
+
+  Cost and mechanics
+  - 15 more epochs at about 17.5 minutes each is at most about 4.5 hours,
+    probably less if early stopping triggers.
+  - When the current run ends at epoch 50 (around 17:45 UTC), I'd resume with:
+  python src/train_twist.py --resume ~/runs/twist_lstm_v1_2026-12-08_23-09-17 
+  --epochs 65 --data-dir ~/data/compact_games --workers 2
+    This continues from last.keras with the learning-rate and early-stopping
+    state intact. config.json keeps saying 50, so I'd note the extension in
+    resumes.txt and in the 5.4 run log.
+  - Extending after seeing validation results is fine: the decision is based on
+    validation, never the test set. Just document it.
+
+  Recommendation: extend the twist run to 65 epochs and present the two models
+  as separate experiments. Resume the replication run too only if you want to
+  claim the unidirectional model beats the bidirectional one.
+
+  Don't destroy the instance at 17:45. Should I resume to 65 epochs as soon as
+  epoch 50 finishes?
+
+✻ Churned for 20s · done 6:28 PM
+
+❯ but for the replication run, the early stopping stepped in, right? Why should 
+  we resume the replication then                                                
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ You're right, and I was wrong. The replication run (with clock) was stopped by
+  early stopping, not by the 50-epoch limit, so there's no need to resume it.
+
+  Replaying its stopping rules on its history.csv (10 epochs without at least 1
+  Elo improvement):
+  - The last improvement of at least 1 Elo was epoch 32 (208.55). To count, a
+    later epoch had to get below 207.55.
+  - Epochs 33–42 never did. Epoch 39's 207.91 was a new best, but only by 0.6
+    Elo.
+  - After epoch 42 the counter reached 10, and the run stopped there. The
+    training log also ends at "Epoch 43/50", which is that epoch counted from 1.
+
+  Why extending only the twist is still fair
+
+  The fair rule is "both models get the same stopping rules", not "both get the
+  same number of epochs". Both configs use the same rules: early stopping after
+  10 epochs without 1 Elo, learning-rate halving after 5 epochs without any
+  improvement, and a maximum of 50 epochs.
+
+  - The replication run never reached the 50-epoch maximum, so raising it to 65
+    wouldn't change its result at all. Its stopping rule already decided.
+  - The twist run is the one being cut off by the maximum while early stopping
+    still says "keep going".
+  - Raising the maximum to 65 for both, with early stopping unchanged, treats
+    them identically. In practice it only affects the twist.
+
+  One detail for the report
+
+  The replication run's learning rate never dropped. Small new bests (epochs 36
+  and 39) kept resetting the counter for the rate halving, which counts any
+  improvement. They didn't reset early stopping, which needs at least 1 Elo, so
+  the run ended at 1e-4. The twist run happened to get 5 flat epochs in a row,
+  so its rate halved and it gained about 2 Elo. That's the same rules playing
+  out differently, not unfairness. Still worth one sentence when comparing the
+  two at the last ply (204.6 against 207.9).
+
+  Recommendation: resume only the twist run, with --epochs 65 and early stopping
+  as it is. In the report, describe the protocol as "until early stopping, at
+  most 65 epochs", and note that the replication run stopped early after 43
+  epochs.
+
+  The current run ends at about 17:45 UTC. Should I resume it to 65 epochs as
+  soon as epoch 50 finishes?
+
+✻ Baked for 27s · done 6:30 PM
+
+❯ yes, resume to 65 epochs after epoch 50. What is the expected time of finish  
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The extension is set up. A small script on the instance waits for the current
+  run to finish epoch 50, then resumes the same run up to 65 epochs.
+
+  How the hand-off works
+  - It only resumes if the run ended cleanly after epoch 50 and the log has no
+    error. Otherwise it stops and writes the reason to ~/logs/resume_to_65.log.
+  - It records the extension ("max epochs 50 → 65, early stopping unchanged") in
+    the run's resumes.txt.
+  - It keeps the log of the first 50 epochs as ~/logs/twist_to50.log. The
+    extension writes to ~/logs/twist.log as before, so the status check and the
+    Mac sync keep working unchanged.
+
+  Expected finish
+
+  Epoch 50 ends around 17:43 UTC, and each further epoch takes about 17.5
+  minutes.
+
+  ┌───────────────────────────────┬───────────────┬────────┬───────────────┐
+  │           Scenario            │  Ends after   │  UTC   │  Your time    │
+  │                               │     epoch     │        │     (CET)     │
+  ├───────────────────────────────┼───────────────┼────────┼───────────────┤
+  │ Early stopping at the first   │ 57            │ ≈      │ ≈ 20:50       │
+  │ chance                        │               │ 19:50  │               │
+  ├───────────────────────────────┼───────────────┼────────┼───────────────┤
+  │ All 65 epochs                 │ 65            │ ≈      │ ≈ 23:15       │
+  │                               │               │ 22:15  │               │
+  └───────────────────────────────┴───────────────┴────────┴───────────────┘
+
+  - Earliest stop: the last improvement of at least 1 Elo was epoch 47, at
+    222.18, so early stopping can fire after epoch 57 at the earliest.
+  - Learning rate: it can halve again to 2.5e-5. That happens if 5 epochs in a
+    row don't beat the best.
+
+  I'll confirm in the next debrief that the hand-off happened.
+
+✻ Baked for 34s · done 6:31 PM
+
+❯ It seems like the model is still learning right                               
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Partly. It's still learning on the training games, but validation gains have
+  slowed, and the last two epochs got slightly worse.
+
+  ┌───────┬──────┬───────────────┬─────────────────┬───────────────┐
+  │ Epoch │  LR  │   Train MAE   │     Val MAE     │ Val, last ply │
+  ├───────┼──────┼───────────────┼─────────────────┼───────────────┤
+  │ 40    │ 1e-4 │ 221.2         │ 224.21          │ 206.0         │
+  ├───────┼──────┼───────────────┼─────────────────┼───────────────┤
+  │ 41–45 │ 1e-4 │ 220.8 → 219.2 │ 224.24 – 224.57 │ 205.8 – 208.6 │
+  ├───────┼──────┼───────────────┼─────────────────┼───────────────┤
+  │ 46    │ 5e-5 │ 215.7         │ 223.27          │ 204.9         │
+  ├───────┼──────┼───────────────┼─────────────────┼───────────────┤
+  │ 47    │ 5e-5 │ 215.2         │ 222.18, best    │ 204.6         │
+  ├───────┼──────┼───────────────┼─────────────────┼───────────────┤
+  │ 48    │ 5e-5 │ 215.0         │ 222.51          │ 204.6         │
+  ├───────┼──────┼───────────────┼─────────────────┼───────────────┤
+  │ 49    │ 5e-5 │ 214.6         │ 223.31          │ 205.2         │
+  └───────┴──────┴───────────────┴─────────────────┴───────────────┘
+
+  These epoch numbers count from 1, like the debriefs; history.csv counts from
+  0.
+
+  - Training MAE keeps falling steadily, by about 0.4 per epoch, so the model
+    keeps fitting the training games better.
+  - Validation MAE improved in one step, not steadily. It sat flat around
+    224.2–224.6 for six epochs. The learning-rate drop then brought it down by
+    about 2 Elo within two epochs, and it has drifted back up slightly since.
+  - The gap to training MAE is widening, from about 3 Elo at epoch 40 to about
+    8.7 now. That's the start of overfitting: it's mild, but the model isn't
+    generalising as fast as it fits the training games.
+
+  What to expect from the extension
+  - It's still worth running: the rules may halve the learning rate again, to
+    2.5e-5, and that usually gives one more small step, maybe 0.5–1 Elo.
+  - I no longer expect all 65 epochs. Early stopping will most likely end the
+    run after epoch 57 (≈19:50 UTC), unless a second rate drop brings validation
+    below 221.18 (the epoch 47 best minus the 1 Elo that counts as
+    improvement).
+  - The extra epochs can't hurt the result: best.keras only changes if
+    validation improves, so you'd test with epoch 47's model or a better one.
+
+  The hand-off is armed. Epoch 50 is about 45% done and finishes around 17:44
+  UTC, and the extension then starts automatically.
+
+✻ Crunched for 26s · done 6:34 PM
+∷ Running scheduled task (Dec 9 6:35pm)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+❯ do I need to change anything (like the Config)?                               
+
+⏺ Debrief, 17:35 UTC: the run is on epoch 50, and the hand-off is still waiting
+
+  - Epoch 50 is 53% done and finishes at about 17:44 UTC. The script on the
+    instance then resumes the run up to 65 epochs.
+  - Best so far: epoch 47, val MAE 222.18 over all plies and 204.6 at the last
+    ply.
+  - Recent epochs: epochs 48 and 49 came in slightly worse, at 222.51 and
+    223.31.
+  - Learning rate: 5e-5. It halves again after epoch 52 if 50–52 don't beat
+    222.18.
+  - Early stopping: 2 of 10 epochs without at least 1 Elo improvement. It can
+    trigger after epoch 57 at the earliest.
+
+  Your question: no, you don't need to change anything for the run.
+  - Code: unchanged. The extension reuses the existing --epochs option on the
+    command line.
+  - notebooks/config/twist_twist_lstm_v1.json: leave it at "epochs": 50. That's
+    the plan you started with, and changing it now would make the config claim
+    the run was planned for 65 from the start.
+  - The run's own config.json: leave it too. The resume code deliberately
+    doesn't rewrite it; it's the record of how the run started. The extension is
+    recorded in resumes.txt with the reason, and the log of the first 50 epochs
+    is kept separately.
+
+  What you do need to update: the text, after the run
+  - 5.4 run log in 2_twist.ipynb: add two lines:
+    - the stop at 07:00 UTC after epoch 20 and the resume on the second H200
+    - the extension from 50 to 65 epochs, decided on validation because it was
+      still improving, with early stopping unchanged
+  - Anywhere the report says "50 epochs" for the twist model, for example the
+    final notebook's methods: write "up to 65 epochs with early stopping
+    (patience 10, min_delta 1 Elo)", plus the epoch it actually stopped at.
+  - Notebook code that loads the model: no change needed. It uses
+    checkpoints/best.keras from the same run folder.
+
+  I'll fill in the 5.4 run log once the run finishes, if you'd like.
+
+✻ Crunched for 25s · done 6:35 PM
+
+❯ please update those for me after the run                                      
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I'll make those updates once the run has finished and its files are safely
+  copied to the Mac:
+
+  1. Final sync and checksums: copy the finished run folder to the Mac and
+     confirm the files match on both sides, including the training logs. After
+     that you can destroy the instance.
+  2. 5.4 in 2_twist.ipynb:
+     - Run log:
+       - start on the first H200 at 23:09 UTC
+       - instance stopped about 07:00 UTC after epoch 20
+       - resume at 09:30 UTC on a second H200 NVL
+       - extension from 50 to 65 epochs at 17:44 UTC, decided on validation,
+         early stopping unchanged
+       - final stop epoch and reason
+     - Results table: best epoch; val MAE over all plies and at the last ply;
+       training time; ms/step on each instance
+  3. "50 epochs" wording in final_notebook.ipynb and 2_twist.ipynb: change it to
+     "up to 65 epochs with early stopping", plus the epoch it actually stopped
+     at.
+
+  I won't change the config JSONs, and I won't commit; I'll leave the changes
+  for you to review.
+
+  I've noted this task in memory too, so it survives even if this session's
+  context is summarised. The 30-minute debriefs continue in the meantime, and
+  the next one will confirm that the extension started.
+
+✻ Crunched for 9s · done 6:36 PM
+
+※ recap: The twist LSTM model is training on the rented H200 and will soon be extended from 50 to at most 65 epochs, ending between about 19:50 and 22:15 UTC. When it ends, I'll copy the results to the Mac and update the run log and epoch wording in the notebooks.
+
+❯ I think the 50-65 has started, right                                          
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Yes, it started at 17:44 UTC, right after epoch 50.
+
+  - Hand-off: the first run ended cleanly after epoch 50, and the extension
+    started 5 seconds later. The extension is noted in resumes.txt, and the log
+    of the first 50 epochs is saved as ~/logs/twist_to50.log.
+  - State carried over: best 222.18 (epoch 47). The learning-rate counter is at
+    3 of 5, and early stopping at 3 of 10.
+  - Progress now: "Epoch 51/65" is 85% done at 34 ms/step. Training MAE is about
+    213.7.
+
+  ┌───────┬──────────────┬───────────────┐
+  │ Epoch │   Val MAE    │ Val, last ply │
+  ├───────┼──────────────┼───────────────┤
+  │ 47    │ 222.18, best │ 204.6         │
+  ├───────┼──────────────┼───────────────┤
+  │ 49    │ 223.31       │ 205.2         │
+  ├───────┼──────────────┼───────────────┤
+  │ 50    │ 222.75       │ 204.6         │
+  └───────┴──────────────┴───────────────┘
+
+  What happens next
+  - If epochs 51 and 52 don't beat 222.18, the learning rate halves to 2.5e-5
+    after epoch 52.
+  - Early stopping can end the run after epoch 57 at the earliest (≈19:50 UTC),
+    unless validation gets below 221.18.
+  - Otherwise it runs to epoch 65, around 22:15 UTC.
+
+✻ Crunched for 8s · done 6:57 PM
+
+※ recap: We're finishing the twist model's full training run, which is extended to 65 epochs and now past epoch 51 with a best val MAE of 222.18. Next, once training ends (likely between 19:50 and 22:15 UTC), I'll sync the results to the Mac and update the notebook run log.
+
+∷ Running scheduled task (Dec 9 7:05pm)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 18:05 UTC: the run is on epoch 52 of 65 (the extension), and 
+  validation is flat
+
+  ┌─────────────────────────┬──────┬──────────┬─────────────┬──────────────┐
+  │          Epoch          │  LR  │  Train   │   Val MAE   │  Val, last   │
+  │                         │      │   MAE    │             │     ply      │
+  ├─────────────────────────┼──────┼──────────┼─────────────┼──────────────┤
+  │ 47                      │ 5e-5 │ 215.2    │ 222.18,     │ 204.6        │
+  │                         │      │          │ best        │              │
+  ├─────────────────────────┼──────┼──────────┼─────────────┼──────────────┤
+  │ 48                      │ 5e-5 │ 215.0    │ 222.51      │ 204.6        │
+  ├─────────────────────────┼──────┼──────────┼─────────────┼──────────────┤
+  │ 49                      │ 5e-5 │ 214.6    │ 223.31      │ 205.2        │
+  ├─────────────────────────┼──────┼──────────┼─────────────┼──────────────┤
+  │ 50                      │ 5e-5 │ 214.4    │ 222.75      │ 204.6        │
+  ├─────────────────────────┼──────┼──────────┼─────────────┼──────────────┤
+  │ 51 (first extension     │ 5e-5 │ 214.2    │ 222.72      │ 204.6        │
+  │ epoch)                  │      │          │             │              │
+  ├─────────────────────────┼──────┼──────────┼─────────────┼──────────────┤
+  │ 52 (26% done)           │ 5e-5 │ ≈213.5   │             │              │
+  └─────────────────────────┴──────┴──────────┴─────────────┴──────────────┘
+
+  - Validation: 222.5–223.3 over the four epochs since the best, while training
+    MAE keeps falling slowly.
+  - Learning rate: 4 of 5 epochs without beating 222.18. If epoch 52 doesn't
+    beat it, the rate halves to 2.5e-5 after epoch 52, at about 18:20 UTC.
+    That's the last real chance of another step down.
+  - Early stopping: 4 of 10. Unless validation gets below 221.18, it stops after
+    epoch 57, at about 19:50 UTC.
+  - Health: running normally at 35 ms/step, with the GPU at 34%.
+
+✻ Cogitated for 7s · done 7:05 PM
+
+∷ Running scheduled task (Dec 9 7:35pm)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 18:35 UTC: the second learning-rate drop worked. Epoch 53 set a new 
+  best, and the run is on epoch 54 of 65
+
+  ┌───────────────┬────────┬───────────┬──────────────────┬──────────────────┐
+  │     Epoch     │   LR   │ Train MAE │     Val MAE      │  Val, last ply   │
+  ├───────────────┼────────┼───────────┼──────────────────┼──────────────────┤
+  │ 47            │ 5e-5   │ 215.2     │ 222.18           │ 204.6            │
+  ├───────────────┼────────┼───────────┼──────────────────┼──────────────────┤
+  │ 51            │ 5e-5   │ 214.2     │ 222.72           │ 204.6            │
+  ├───────────────┼────────┼───────────┼──────────────────┼──────────────────┤
+  │ 52            │ 5e-5   │ 214.0     │ 224.50           │ 205.9            │
+  ├───────────────┼────────┼───────────┼──────────────────┼──────────────────┤
+  │ 53            │ 2.5e-5 │ 212.0     │ 221.45, new best │ 204.5, also best │
+  ├───────────────┼────────┼───────────┼──────────────────┼──────────────────┤
+  │ 54 (13% done) │ 2.5e-5 │ ≈211.7    │                  │                  │
+  └───────────────┴────────┴───────────┴──────────────────┴──────────────────┘
+
+  - Learning rate: epoch 52 was the fifth without beating the best, so the rate
+    halved to 2.5e-5. Epoch 53 then improved on the best by 0.7 Elo, and
+    best.keras now holds it.
+  - Early stopping: the gain was under 1 Elo, so it doesn't count. The counter
+    is at 6 of 10, counted from epoch 47. Unless epochs 54–57 get below 221.18,
+    the run stops after epoch 57, at about 19:45 UTC. That needs 0.27 Elo more
+    than the new best, which is possible right after a rate drop.
+  - Health: the gap between training and validation MAE is about 9.5 Elo. It's
+    widening slowly, but validation still improves, so no harm done. Speed is
+    27–35 ms/step.
+
+✻ Crunched for 9s · done 7:35 PM
+
+※ recap: You're training the unidirectional twist model to at most 65 epochs; it's on epoch 54 with a best validation MAE of 221.45 and will likely stop around 19:45 UTC. I'll then sync it to the Mac and update the notebooks.
+
+∷ Running scheduled task (Dec 9 8:05pm)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 19:05 UTC: epoch 55 of 65 has finished training and is being 
+  validated
+
+  ┌───────────────┬────────┬─────────┬───────────┬────────────────────────┐
+  │     Epoch     │   LR   │ Train   │  Val MAE  │     Val, last ply      │
+  │               │        │   MAE   │           │                        │
+  ├───────────────┼────────┼─────────┼───────────┼────────────────────────┤
+  │ 53            │ 2.5e-5 │ 212.0   │ 221.45,   │ 204.5                  │
+  │               │        │         │ best      │                        │
+  ├───────────────┼────────┼─────────┼───────────┼────────────────────────┤
+  │ 54            │ 2.5e-5 │ 211.8   │ 221.52    │ 204.0, best last-ply   │
+  │               │        │         │           │ value so far           │
+  ├───────────────┼────────┼─────────┼───────────┼────────────────────────┤
+  │ 55            │ 2.5e-5 │ ≈211.3  │           │                        │
+  │ (validating)  │        │         │           │                        │
+  └───────────────┴────────┴─────────┴───────────┴────────────────────────┘
+
+  - Validation: at the lower rate it's steady around 221.5. Epoch 54 was within
+    0.07 of the best, and its last-ply MAE of 204.0 is the lowest so far.
+    best.keras still holds epoch 53, because the run picks the checkpoint by the
+    average over all plies.
+  - Early stopping: 7 of 10. Epochs 55, 56 or 57 must get below 221.18 to
+    continue, which is 0.27 Elo better than the best. If none does, the run
+    stops after epoch 57, at about 19:45 UTC.
+  - Health: running normally at 34 ms/step.
+
+  If it stops at 19:45, my next debrief will do the final sync and checksums.
+  I'll then update the notebooks as agreed.
+
+✻ Cooked for 7s · done 8:05 PM
+
+∷ Running scheduled task (Dec 9 8:35pm)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Debrief, 19:35 UTC: epoch 56 set a new best, and epoch 57 is the last chance 
+  before early stopping
+
+  ┌───────────────┬────────┬───────────┬──────────────┬───────────────┐
+  │     Epoch     │   LR   │ Train MAE │   Val MAE    │ Val, last ply │
+  ├───────────────┼────────┼───────────┼──────────────┼───────────────┤
+  │ 53            │ 2.5e-5 │ 212.0     │ 221.45       │ 204.5         │
+  ├───────────────┼────────┼───────────┼──────────────┼───────────────┤
+  │ 54            │ 2.5e-5 │ 211.8     │ 221.52       │ 204.0         │
+  ├───────────────┼────────┼───────────┼──────────────┼───────────────┤
+  │ 55            │ 2.5e-5 │ 211.6     │ 221.74       │ 204.7         │
+  ├───────────────┼────────┼───────────┼──────────────┼───────────────┤
+  │ 56            │ 2.5e-5 │ 211.3     │ 221.36, best │ 204.1         │
+  ├───────────────┼────────┼───────────┼──────────────┼───────────────┤
+  │ 57 (76% done) │ 2.5e-5 │ ≈211.0    │              │               │
+  └───────────────┴────────┴───────────┴──────────────┴───────────────┘
+
+  - best.keras: now holds epoch 56 (221.36). The gain over epoch 53 was only 0.1
+    Elo, so the learning-rate counter went back to 0 but early stopping's
+    didn't.
+  - Early stopping: 9 of 10. Epoch 57 must reach 221.18 or lower. If it doesn't,
+    the run stops after epoch 57, in about 5 minutes (around 19:41 UTC). Given
+    how validation has moved, stopping is likely.
+  - Health: running normally at 35 ms/step.
+
+  My next debrief will either confirm the stop and do the final sync, checksums
+  and notebook updates, or, if epoch 57 clears the bar, report that the run goes
+  on towards epoch 65.
+
+✻ Crunched for 9s · done 8:35 PM
+
+※ recap: The twist model's extended run is nearly done: best validation MAE is 221.36 at epoch 56, and early stopping will likely end it after epoch 57. Next, I'll sync the results to the Mac, verify checksums, and update the notebooks.
+
+∷ Running scheduled task (Dec 9 9:05pm)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The run finished at 19:40 UTC: early stopping ended it after epoch 57. (The
+  "RUNNING" above is a false alarm; pgrep matched my own check command.) Now the
+  final sync and checksums:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ While the logs copy, I'll look at the notebook sections to update:
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Bash(python3 - <<'EOF'
+      import json…)  ⎿   notebooks/2_twist.ipynb                          | 24 +++++++++++++++
+     ++-------
+      notebooks/config/replication_replication_v1.json |  4 ++--
+     … +2 lines (ctrl+o to expand)
+  ⎿  Updated notebooks/2_twist.ipynb +17 -7
+      37      "- [ ] Definition of \"acceptable\" (Section 7), **fixed be
+          fore looking at the test results**\n",
+      38      "- [x] Same stopping rule as the replication (at most 50 ep
+          ochs, early stopping on val MAE)? Which val MAE: at the last pl
+          y, or averaged over all plies?\n",
+      39      "    - We will use the same stopping rule as the replicatio
+          n.\n",
+      40 +    "    - Full run of 2a (2026-12-09): the maximum was raised 
+         +from 50 to 65 epochs after epoch 50, because validation was sti
+         +ll improving; early stopping unchanged. It stopped by early sto
+         +pping after 57 epochs (5.4). The replication (clock) stopped by
+         + early stopping after 43 epochs, so a maximum of 65 would not h
+         +ave changed it.\n",                                            
+      41      "- [ ] 2b: size (matched to the LSTM's parameter count for
+          a fair comparison?), positional encoding, tuning budget (Sectio
+          n 4.2)\n",
+      42      "- [ ] 2b: full run only if it is competitive in the subset
+           test (Section 5.2): criterion to fix in advance"
+      43     ]
+     ...
+      107      "| Model | Output | after the last ply (`TakeAtLength`) |
+           **after every ply** | live estimate |\n",
+      108      "| Model | Clock input | with clock and without (two model
+           s) | **with clock only** | time (Section 1, decision) |\n",
+      109      "| Training | Loss | MAE at the last ply | **MAE averaged
+           over all real plies, every ply weighted equally** (padding mas
+           ked) | otherwise early-ply outputs are never used for training
+           ; equal weights keep it comparable with the replication (Secti
+           on 1, decision) |\n",
+      109 -    "| Validation | Early stopping, LR schedule, checkpoint | 
+          -on `val_mae_elo` (last ply): at most 50 epochs, stop after 10 
+          -epochs with < 1 Elo improvement, ReduceLROnPlateau 5 / 0.5 | *
+          -*same rule**, on `val_mae_elo` at the last ply | same stopping
+          - rule as the replication (Section 1, decision) |\n",          
+      110 +    "| Validation | Early stopping, LR schedule, checkpoint | 
+          +on `val_mae_elo` (last ply): at most 50 epochs, stop after 10 
+          +epochs with < 1 Elo improvement, ReduceLROnPlateau 5 / 0.5 | *
+          +*same rule**, on `val_mae_elo` at the last ply; full run of 2a
+          +: at most **65** epochs (raised from 50 during the run, 5.4) |
+          + same stopping rule as the replication (Section 1, decision) |
+          +\n",                                                          
+      111      "\n",
+      112      "`CONFIG` below: `1_replication.ipynb` Section 2 with the
+           rows above changed. The extra settings of 2b follow in Section
+            4.2."
+      113     ]
+     ...
+      2347      "| Machine | Measured | Time per step | Estimated full ep
+            och | Estimated 50 epochs |\n",
+      2348      "|---|---|---:|---:|---:|\n",
+      2349      "| Mac Studio (M3 Ultra), TF on the CPU | trial run, 625
+            steps/epoch, epochs 2–5 | **≈ 223 ms** (replication: 354) | ≈
+             1.7 h | ≈ 3.5 days |\n",
+      2349 -    "| **A100 80GB PCIe, Dedicated** | `scripts/gpu_bench.py`
+           - on the pod: TODO | expected **≤ 28 ms** (the bidirectional r
+           -eplication: 27.7 ms alone) | ≤ 13 min + ≈ 1.6 min validation 
+           -| ≤ ≈ 12 h (less with early stopping) |\n",                  
+      2350 +    "| A100 80GB PCIe, Dedicated (planned) | no working pod (
+           +5.4 run log) | expected **≤ 28 ms** (the bidirectional replic
+           +ation: 27.7 ms alone) | ≤ 13 min + ≈ 1.6 min validation | ≤ ≈
+           + 12 h (less with early stopping) |\n",                       
+      2351 +    "| **H200 NVL (Vast.ai), 1st instance** | `gpu_bench.py`:
+           + 24.1 ms/step; full run, epochs 1–21 | **≈ 45 ms** (incl. val
+           +idation; ≈ 46 ms training steps) | ≈ 20 min | — |\n",        
+      2352 +    "| **H200 NVL (Vast.ai), 2nd instance** | full run, epoch
+           +s 22–57 | **≈ 38 ms** (incl. validation; ≈ 35 ms training ste
+           +ps) | ≈ 17 min | — |\n",                                     
+      2353      "\n",
+      2354      "The unidirectional model is about 1.6× faster than the r
+            eplication on the CPU (223 vs. 354 ms/step): half the LSTM wo
+            rk. On the A100 the replication's step time was set by the nu
+            mber of small GPU operations in a row (`1_replication.ipynb`
+            6.3), so the twist should be at least as fast; `gpu_bench.py`
+             on the pod gives the real number before the start.\n",
+      2355      "\n",
+      2356 +    "**Measured:** no working A100 was available, so the run 
+           +used an H200 NVL. `gpu_bench.py` gave 24.1 ms/step, but the r
+           +eal run took about twice that: the GPU was only ≈ 30 % busy, 
+           +because the batches are built in threads of the training proc
+           +ess (`--workers 2`), which compete for Python's GIL and were 
+           +limited by the host's slow CPU cores. The 2nd instance had fa
+           +ster cores (≈ 35 ms/step). The full run took **17.2 h of trai
+           +ning** (57 epochs).\n",                                      
+      2357 +    "\n",                                                    
+      2358      "**Procedure** (as the replication, `1_replication.ipynb`
+             6.4; the scripts now also take the twist config):\n",
+      2359      "1. Config for the full run: `notebooks/config/twist_twis
+            t_lstm_v1.json` (Section 2 with `twist_name = \"twist_lstm_v1
+            \"`, all `trial_size` values `None`).\n",
+      2360      "2. Pod: code and config copied (`rsync`), `bash scripts/
+            setup_gpu.sh`, data copied and checked against `SHA256SUMS`.\
+            n",
+     ...
+      2386      "\n",
+      2387      "| Model | Machine | Run folder | Start | End | Epochs |
+            Best epoch | Notes |\n",
+      2388      "|---|---|---|---|---|---:|---:|---|\n",
+      2384 -    "| 2a LSTM, clock | | | | | | | |\n",                    
+      2389 +    "| 2a LSTM, clock | H200 NVL, 1st instance | `twist_lstm_
+           +v1_2026-12-08_23-09-17` | 2026-12-08 23:09 | 2026-12-09 ≈ 07:
+           +00 | 1–21 | 20 (229.86) | `gpu_check.py` all passed. The prov
+           +ider stopped the instance after epoch 21 and the GPU was rent
+           +ed to someone else; epochs 1–21 had been copied to the Studio
+           + (`sync_runs.sh`) |\n",                                      
+      2390 +    "| 2a LSTM, clock | H200 NVL, 2nd instance | same folder 
+           +| 2026-12-09 09:30 | 17:44 | 22–50 | 47 (222.18) | Data copie
+           +d from the Studio and checked against `SHA256SUMS`, `gpu_chec
+           +k.py` all passed; `--resume` from `last.keras` (epoch 21), se
+           +e `resumes.txt`. LR 1e-4 → 5e-5 after epoch 45 |\n",         
+      2391 +    "| 2a LSTM, clock | H200 NVL, 2nd instance | same folder 
+           +| 17:44 | 19:40 | 51–57 | **56 (221.36)** | **Maximum raised 
+           +from 50 to 65 epochs** (`--resume --epochs 65`): validation w
+           +as still improving after epoch 50 (the LR drop had just given
+           + ≈ 2 Elo), early stopping unchanged; decided on validation on
+           +ly. LR → 2.5e-5 after epoch 52. **Stopped by early stopping**
+           + after epoch 57 (10 epochs without ≥ 1 Elo improvement since 
+           +epoch 47) |\n",                                              
+      2392 +    "\n",                                                    
+      2393 +    "Logs: `/Users/Shared/DLiP/runs/pod_logs_twist_v1/` (`twi
+           +st_to50.log.gz`: epochs 22–50, `twist.log.gz`: 51–57; the log
+           + of epochs 1–21 was lost with the 1st instance, its `history.
+           +csv` rows were not). The run folder on the Studio matches the
+           + pod's (SHA-256 of all files). The run's `config.json` still 
+           +says 50 epochs: the start config; the raise is recorded in `r
+           +esumes.txt`.\n",                                             
+      2394      "\n",
+     … +23 lines (ctrl+o to expand)
+
+⏺ The notebook is updated. Now I'm waiting for the log copy and checksum
+  comparison to finish before confirming the checksum claim in the notes:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The 117 MB training log is still downloading (68 MB so far). I'll confirm the
+  checksums when it finishes.
+
+✻ Sautéed for 6m 9s · done 9:11 PM
+
+※ recap: The twist model's full run finished at epoch 57 (best validation MAE 221.36) and the 5.4 notebook notes are updated. Next, I'll confirm the run folder's checksums match once the logs finish downloading, then you can destroy the instance.
+
+⏺ Background command "Final sync, copy logs, compare checksums" completed (exit
+  code 0)
+
+  Searched for 1 pattern (ctrl+o to expand)
+
+⏺ The files all match. Now I'll stop the Mac sync and the 30-minute debriefs,
+  since the run is over:
+
+⏺ CronDelete(59ce7e34)
+  ⎿  Cancelled 59ce7e34
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The full twist run is finished and saved on the Mac. Early stopping ended it
+  at 19:40 UTC after epoch 57, and the notebook is updated (not committed).
+
+  Final result (validation, epoch numbers counted from 1)
+
+  ┌───────────────────────┬────────────────────────┬────────────────────────┐
+  │                       │       Twist 2a         │      Replication       │
+  │                       │    (unidirectional)    │    (bidirectional)     │
+  ├───────────────────────┼────────────────────────┼────────────────────────┤
+  │ Best epoch            │ 56 of 57               │ 40 of 43               │
+  ├───────────────────────┼────────────────────────┼────────────────────────┤
+  │ Val MAE, average over │ 221.36                 │ —                      │
+  │  all plies            │                        │                        │
+  ├───────────────────────┼────────────────────────┼────────────────────────┤
+  │ Val MAE at the last   │ 204.12                 │ 207.91                 │
+  │ ply                   │                        │                        │
+  ├───────────────────────┼────────────────────────┼────────────────────────┤
+  │ Training time         │ 17.2 h (two H200       │ —                      │
+  │                       │ instances)             │                        │
+  └───────────────────────┴────────────────────────┴────────────────────────┘
+
+  best.keras holds epoch 56.
+
+  Saved and checked
+  - The run folder on the Mac matches the instance: SHA-256 checked for all 11
+    files.
+  - The instance's logs are in /Users/Shared/DLiP/runs/pod_logs_twist_v1/. The
+    log of epochs 1–21 was lost with the first instance, but their history.csv
+    rows weren't.
+  - I stopped the Mac sync and cancelled the 30-minute debriefs.
+
+  2_twist.ipynb updates
+  - 5.4 timing table: both H200 instances added, with the measured speed (≈45
+    and ≈38 ms/step including validation, against the 24 ms benchmark) and why
+    the real run was slower.
+  - 5.4 run log: three rows: the first instance until it was stopped after epoch
+    21, the resume, and the extension from 50 to 65 with its reason and the
+    early stop. Plus where the logs are and the checksum result.
+  - 5.4 results: the table filled in, with a cautious note on the comparison
+    with the replication model. It says the difference is within run-to-run
+    noise until the test set and a bootstrap interval confirm it.
+  - 5.4 code cell: the empty one now plots the full run's learning curves.
+  - Sections 1 and 2: a note that the maximum was raised to 65 for this run, and
+    that the replication stopped by early stopping anyway.
+  - final_notebook.ipynb doesn't mention epochs anywhere, so I left it
+    unchanged. The config JSONs are unchanged, as agreed.
+
+  Something to fix in Section 2: the table says the stopping rule uses
+  val_mae_elo at the last ply. The run actually monitored val_mae_elo_average,
+  the average over all plies, as the config says. Should the text say "average",
+  or was the last ply what you intended?
+
+  Still to do
+  1. Destroy the Vast instance (port 40078) now; everything needed is on the
+     Mac.
+  2. Run the new code cell in 5.4 to draw the learning curves. I haven't run the
+     notebook myself.
+  3. notebooks/config/replication_replication_v1.json has a change that isn't
+     mine. Check it before committing.
+
+✻ Cooked for 17s · done 9:15 PM
+
+❯ Yes the instance is destroyed and can you update the twist notebook up until  
+  5.5 (excl.)                                                                   
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ The 21:57 trial reproduced the 5.3 table exactly, so rerunning won't change
+  it. I'm executing the notebook through 5.4 in the rating_env kernel, with
+  nbclient and nbformat installed in a temporary folder. · summary
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ The notebook is running. It retrains the 5-epoch trial on the Mac CPU, so it
+  should take about 20–25 minutes. I'll hold off on text edits until it
+  finishes, because the runner rewrites the file at the end.
+
+✻ Cooked for 1m 6s · done 9:19 PM
+
+※ recap: The full twist run finished (best validation MAE 221.4) and I'm now executing 2_twist.ipynb through Section 5.4, including a 5-epoch trial rerun on the Mac. Next, once it finishes, I'll update the notebook text to match the fresh outputs.
+
+❯ can we systematically change the RUN_DIR                                      
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Background command "Execute twist notebook through Section 5.4" failed with
+  exit code 1
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Your errors share last night's cause: each CONFIG run creates a new empty
+  RUN_DIR, so the 5.3 plot can't find history.csv. I'm fixing the run folder
+  names in one place and adding a retraining switch. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Bash(python3 - <<'EOF'
+      import json…)
+  ⎿  4 parses
+     33 parses
+     39 parses
+  ⎿  Updated notebooks/2_twist.ipynb +38 -290
+      234      "CONFIG[\"output\"][\"runs_dir\"] = runs_dir\n",
+      235      "CONFIG[\"output\"][\"results_dir\"] = REPO_ROOT / CONFIG[
+           \"output\"][\"results_dir\"] / CONFIG[\"twist_name\"]\n",
+      236      "\n",
+      237 -    "RUN_NAME = f\"{CONFIG['twist_name']}_{CONFIG['twist_dt']}
+          -\"\n",                                                        
+      238 -    "RUN_DIR = runs_dir / RUN_NAME\n",                        
+      239 -    "(RUN_DIR / \"checkpoints\").mkdir(parents=True, exist_ok=
+          -True)\n",                                                     
+      237 +    "# --- Run folders: set here only, used by Sections 5.2-5.
+          +4 ---\n",                                                     
+      238 +    "# RETRAIN_TRIAL = False: 5.2-5.4 use the saved runs below
+          +; nothing is trained, no folder is created.\n",               
+      239 +    "# RETRAIN_TRIAL = True:  the trial run of 5.2 is trained 
+          +again, into a new folder <twist_name>_<datetime>\n",          
+      240 +    "#                        (about 12 min on the Mac Studio 
+          +CPU); then put its name into TRIAL_RUN_NAME.\n",              
+      241 +    "RETRAIN_TRIAL = False\n",                                
+      242 +    "TRIAL_RUN_NAME = \"twist_lstm_trial_2026-12-08_21-57-23\"
+          +   # trial run of 5.2 / 5.3 (Mac Studio CPU, 5 epochs)\n",    
+      243 +    "FULL_RUN_NAME = \"twist_lstm_v1_2026-12-08_23-09-17\"    
+          +   # full run of 5.4 (H200), copied back with sync_runs.sh\n",
+      244 +    "\n",                                                     
+      245 +    "RUN_NAME = f\"{CONFIG['twist_name']}_{CONFIG['twist_dt']}
+          +\" if RETRAIN_TRIAL else TRIAL_RUN_NAME\n",                   
+      246 +    "RUN_DIR = runs_dir / RUN_NAME              # trial run (5
+          +.2, 5.3)\n",                                                  
+      247 +    "FULL_RUN_DIR = runs_dir / FULL_RUN_NAME    # full run (5.
+          +4)\n",                                                        
+      248      "CONFIG[\"output\"][\"run_dir\"] = RUN_DIR\n",
+      249      "\n",
+      242 -    "# Save the config twice: per run (never overwritten) and 
+          -as the latest version in config/\n",                          
+      243 -    "for config_path in [RUN_DIR / \"config.json\",\n",       
+      244 -    "                    Path(\"config\") / f\"twist_{CONFIG['
+          -twist_name']}.json\"]:\n",                                    
+      245 -    "    config_path.parent.mkdir(parents=True, exist_ok=True)
+          -\n",                                                          
+      246 -    "    with open(config_path, \"w\") as f:\n",              
+      247 -    "        json.dump(CONFIG, f, indent=2, default=str)\n",  
+      248 -    "    print(\"Saved\", config_path)\n",                    
+      249 -    "print(\"Run folder:\", RUN_DIR)"                         
+      250 +    "if RETRAIN_TRIAL:\n",                                    
+      251 +    "    (RUN_DIR / \"checkpoints\").mkdir(parents=True, exist
+          +_ok=True)\n",                                                 
+      252 +    "    # Save the config twice: per run (never overwritten) 
+          +and as the latest version in config/\n",                      
+      253 +    "    for config_path in [RUN_DIR / \"config.json\",\n",   
+      254 +    "                        Path(\"config\") / f\"twist_{CONF
+          +IG['twist_name']}.json\"]:\n",                                
+      255 +    "        config_path.parent.mkdir(parents=True, exist_ok=T
+          +rue)\n",                                                      
+      256 +    "        with open(config_path, \"w\") as f:\n",          
+      257 +    "            json.dump(CONFIG, f, indent=2, default=str)\n
+          +",                                                            
+      258 +    "        print(\"Saved\", config_path)\n",                
+      259 +    "else:\n",                                                
+      260 +    "    for run in (RUN_DIR, FULL_RUN_DIR):\n",              
+      261 +    "        if not (run / \"history.csv\").is_file():\n",    
+      262 +    "            print(f\"Missing {run / 'history.csv'}: copy 
+          +the run folder into {runs_dir}, or set RETRAIN_TRIAL = True\")
+          +\n",                                                          
+     … +333 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've set up the run folders in one place, and the notebook is now running
+  through 5.4. That takes about 8 minutes, mostly the 300-epoch overfit test in
+  5.1.
+
+  What changed in 2_twist.ipynb
+  - CONFIG cell (Section 2): all run folders are set here.
+  RETRAIN_TRIAL = False
+  TRIAL_RUN_NAME = "twist_lstm_trial_2026-12-08_21-57-23"   # 5.2 / 5.3
+  FULL_RUN_NAME  = "twist_lstm_v1_2026-12-08_23-09-17"      # 5.4
+  RUN_DIR      = runs_dir / RUN_NAME      # the trial run
+  FULL_RUN_DIR = runs_dir / FULL_RUN_NAME
+    - With False, the default, nothing is trained and no new folder is created.
+      The cell just reports if a run's history.csv is missing.
+    - With True, the trial is retrained into a new timestamped folder, and its
+      config is saved as before. Afterwards you put the new name into
+      TRIAL_RUN_NAME.
+  - 5.2 trial cell: trains only when RETRAIN_TRIAL is True. Otherwise it shows
+    the saved history.
+  - 5.4 plot cell: uses FULL_RUN_DIR instead of a hard-coded path. That also
+    fixes your NameError from running that cell in a fresh kernel.
+  - 5.2 / 5.3 text: now points to twist_lstm_trial_2026-12-08_21-57-23 and
+    mentions that the trial is deterministic. Rerunning it gave the same
+    numbers, and so did the older twist_lstm_v1_2026-12-08_18-05-48 run, so the
+    5.3 table stays valid.
+
+  Things to know
+  - If the notebook is open in Jupyter, close it now, or reload it from disk
+    once the run finishes. Otherwise Jupyter's autosave can overwrite these
+    edits.
+  - Cleanup: I deleted my own interrupted trial folder from my first attempt,
+    twist_lstm_trial_2026-12-09_21-19-06. twist_lstm_trial_2026-12-09_21-31-12
+    is the empty folder from your run of the CONFIG cell; it only has a
+    config.json, so you can delete it.
+  - Kernel: the rating_env Jupyter kernel runs Python from
+    ~/miniforge3/envs/rating_env, not /Users/Shared/DLiP/envs/rating_env. That
+    applies to the run I just started too. Both environments worked here, but if
+    the shared one is meant to be the reference, the kernel should point to it.
+    Should I change that?
+
+✻ Brewed for 1m 31s · done 9:36 PM
+
+❯ can you make the plot same_styled as the plot in the replication notebook     
+  6,4?                                                                          
+
+  Listed 1 directory, ran 1 shell command (ctrl+o to expand)
+
+⏺ I'll restyle the 5.4 plot like 1_replication.ipynb 6.4 as soon as the notebook
+  run finishes, since it rewrites the file at the end:
+  - one panel (9 × 4.5)
+  - dashed lines for training, solid for validation, one colour per series
+  - a dot and label at the best epoch
+  - dotted vertical lines where the learning rate drops
+  - a dotted mean-baseline line computed on all 216,000 validation games
+  - the title "Full training run: N = …"
+  - saved under results/…/figures/
+
+  Here the two series are "all plies" and "last ply", where the replication plot
+  had "with clock" and "without clock".
+
+✻ Crunched for 20s · done 9:39 PM
+
+❯ I mean the learning curves. Also change the code                              
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The run would overwrite my edits when it finishes, so I'll stop it, change the
+  code, and run again:
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Background command "Remove my partial trial folder and execute notebook
+  through 5.4" failed with exit code 1
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Bash(python3 - <<'EOF'
+      import json…)
+  ⎿  36 parses
+     39 parses
+  ⎿  1 file changed (binary, mode only, too large, or hidden by a Read 
+     rule)
+     notebooks/2_twist.ipynb
+
+⏺ Now I'll run the notebook through 5.4 again and look at both plots:
+
+⏺ Bash(source /opt/anaconda3/etc/profile.d/conda.sh 2>/dev/null || eval "$(conda
+      shell.bash hook)"; conda activate /Users/Shared/DLiP/envs/rating_env &&
+      cd /Users/zyli…)
+  ⎿  rc=0
+     [    407s] done cell 30
+     [    413s] done cell 32
+     … +6 lines (ctrl+o to expand)
+  ⎿  2 files changed (binary, mode only, too large, or hidden by a Read 
+     rule)
+     notebooks/2_twist.ipynb
+     results/twist_lstm_v1/figures/learning_curves_full_run.png
+  ⎿  (timeout 10m)
+
+  Read 2 files (ctrl+o to expand)
+
+⏺ The two "best" labels overlap the lines (and each other in the trial plot).
+  Both mark the same epoch, so I'll merge them into one label above the dots:
+
+⏺ Bash(python3 - <<'EOF'
+      import json…)
+  ⎿  rc=0
+     [    436s] done cell 39
+     written notebooks/2_twist.ipynb
+  ⎿  2 files changed (binary, mode only, too large, or hidden by a Read 
+     rule)
+     notebooks/2_twist.ipynb
+     results/twist_lstm_v1/figures/learning_curves_full_run.png
+  ⎿  (timeout 10m)
+
+  Read 2 files, ran 2 shell commands (ctrl+o to expand)
+
+⏺ Bash(git checkout notebooks/config/twist_twist_lstm_trial.json && python3 -
+      <<'EOF'
+      import json…)
+  ⎿  Updated 1 path from the index
+      M notebooks/1_replication.ipynb
+      M notebooks/2_twist.ipynb
+     … +2 lines (ctrl+o to expand)
+  ⎿  Updated notebooks/2_twist.ipynb +2 -2
+  ⎿  Updated notebooks/config/twist_twist_lstm_trial.json +2 -2
+  ⎿  (a git step in this command can move the working tree, so these may be
+     its changes, not edits) (ctrl+o to expand)
+
+⏺ Both learning-curve plots now use the replication 6.4 style, and the plotting
+  code itself is rewritten. The notebook ran through 5.4 without errors.
+
+  What changed
+  - plot_learning_curves (5.3): rewritten to match 1_replication.ipynb 6.4:
+    - one 9 × 4.5 panel with no grid
+    - dashed lines for training and solid for validation, in blue for "all
+      plies" and orange for "last ply"
+    - dots at the best epoch
+    - dotted vertical lines with labels where the learning rate drops
+    - dotted mean-baseline lines
+    - the legend in two columns at the upper right
+
+    Because best.keras is chosen on all plies, both dots sit on the same epoch,
+    so I gave them one shared label to avoid overlapping text.
+  - Trial plot (5.3): titled "Trial run: N = 20,000 training / 5,000 validation
+    games", with the 5.2 baselines (347 / 345).
+  - Full-run plot (5.4): titled "Full training run: N = 864,000 training /
+    216,000 validation games".
+    - Its baseline is computed on all validation games, as in 6.4: 345 over all
+      plies and 344 at the last ply.
+    - It's also saved to
+      results/twist_lstm_v1/figures/learning_curves_full_run.png, next to the
+      replication's figures.
+  - CPU timing in 5.4: rerunning showed the CPU numbers were stale. The trial
+    run in TRIAL_RUN_NAME ran at 204 ms/step, not 223 ms (that came from the
+    older 18:05 run). The table and text now say 204 ms, about 1.5 h per epoch,
+    about 3.2 days for 50 epochs, and 1.7× faster than the replication.
+  - notebooks/config/twist_twist_lstm_trial.json: restored to the committed
+    version. Your 21:31 run of the CONFIG cell had pointed it at the empty
+    folder. With RETRAIN_TRIAL = False that can't happen again.
+
+  Before you commit
+  - Reload 2_twist.ipynb from disk if it's open in Jupyter, or its autosave will
+    overwrite these changes.
+  - notebooks/1_replication.ipynb shows a large diff (+89 / −258 lines) and
+    replication_replication_v1.json a small one. I didn't make either change.
+    Check they're yours.
+  - results/twist_lstm_v1/ is new and untracked. It holds the full-run figure,
+    the same as results/replication_v1/figures/.
+  - twist_lstm_trial_2026-12-09_21-31-12 in /Users/Shared/DLiP/runs is still the
+    empty folder from your 21:31 run of the CONFIG cell. Delete it whenever you
+    like.
+
+  Still open from before:
+  - Section 2 says the stopping rule uses the last-ply validation MAE, but the
+    run monitored the average over all plies. Which should the text say?
+  - Should the rating_env Jupyter kernel point to the shared environment instead
+    of ~/miniforge3?
+
+✻ Cogitated for 16m 13s · done 9:57 PM
+
+※ recap: The twist model's full run is finished, and 2_twist.ipynb is updated and executed through 5.4 with replication-style learning curves. Next, reload the notebook in Jupyter and confirm whether Section 2's stopping metric should say "average over all plies" or "last ply".
+
+❯ why there's no "test" in this notebook?                                       
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ There is a test, but it hasn't been done yet. It's planned as Section 6, "MAE 
+  against the ply number", which is still a TODO, and it's named after what it
+  plots rather than "Test", so it's easy to miss.
+
+  Why it hasn't been run yet
+  1. The model only just finished. Section 6 needs the final best.keras
+     (epoch 56), which has existed since this evening.
+  2. It's on purpose. Section 1 has an open decision: "Definition of 
+     'acceptable' (Section 7), fixed before looking at the test results".
+     Section 7's recommendation ("from which ply is the live estimate good
+     enough?") is read off the test curves. If the threshold is picked after
+     seeing them, it's easy to choose one that makes the result look good. So
+     the order is: fix the definition first, then run the test once.
+
+  Proposed structure, mirroring 1_replication.ipynb Section 7 so the two
+  notebooks match:
+
+  Section: 6 Test
+  Content: on the same 120,000 test games as the replication
+  ────────────────────────────────────────
+  Section: 6.1 Predictions
+  Content: best.keras of the full run → one prediction per ply for every test
+    game, saved as a parquet file in the run folder
+  ────────────────────────────────────────
+  Section: 6.2 Mean baseline
+  Content: per ply and at the last ply (training mean, as replication 7.2)
+  ────────────────────────────────────────
+  Section: 6.3 Metrics
+  Content: MAE over all plies and at the last ply. Also the last ply against
+    the replication model's test MAE, with a bootstrap confidence interval for
+    the difference (that settles the "is unidirectional better?" question)
+  ────────────────────────────────────────
+  Section: 6.4 MAE against the ply number
+  Content: the planned curve, plus a check for survivor bias (the same curve
+    on games of at least N plies), against the replication's error per move
+    (its 7.4) and the baseline
+  ────────────────────────────────────────
+  Section: 7 Recommendation
+  Content: read off 6.4 with the fixed definition
+
+  Running predictions on the Mac CPU should take a few minutes, like the
+  replication's 7.1.
+
+  What I need from you first: the definition of "acceptable". For example:
+  - "MAE within 10% of the final (last-ply) MAE"
+  - "at least X Elo better than the mean baseline"
+  - "MAE ≤ Y Elo"
+
+  Once you've chosen one, I'll write it into Section 1 and then build Section 6.
+
+✻ Cooked for 16s · done 10:39 PM
+
+❯ MAE within 10% of the final MAE                                               
+
+  Listed 1 directory, ran 3 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ I'll fix the definition in Section 1 first, then build Section 6 (test) and
+  the calculation for Section 7.
+
+⏺ Bash(cat > /private/tmp/claude-501/s/330421600302/scratchpad/run/add_test.py
+      <<'PYEOF'
+      import json…)
+  ⎿  cells now 54
+  ⎿  Updated notebooks/2_twist.ipynb +248 -12
+      35      "    - We will only do the clock model for the sake of time
+          .\n",
+      36      "- [x] Loss weighting over the plies: every real ply equall
+          y, or more weight on early plies?\n",
+      37      "    - We will use loss weighting over every ply equally, s
+          o the twist model is comparable to the replication model.\n",
+      38 -    "- [ ] Definition of \"acceptable\" (Section 7), **fixed be
+         -fore looking at the test results**\n",                         
+      38 +    "- [x] Definition of \"acceptable\" (Section 7), **fixed be
+         +fore looking at the test results**\n",                         
+      39 +    "    - Fixed 2026-12-09, before the test set was evaluated:
+         + **the estimate after ply t is acceptable when its test MAE is 
+         +within 10 % of the final MAE**, MAE(t) ≤ 1.10 × MAE_final.\n", 
+      40 +    "    - MAE(t): over all test games still running at ply t (
+         +as live: the final length is not known yet). MAE_final: the MAE
+         + of the same games at their last ply (at most ply 100, the last
+         + one the model sees).\n",                                      
+      41 +    "    - Recommended ply: the first t from which MAE(t) ≤ 1.1
+         +0 × MAE_final holds at every later ply up to 100.\n",          
+      42 +    "    - Check against survivor bias: the same on the fixed g
+         +roup of games with ≥ 100 plies (MAE_final = their MAE at ply 10
+         +0).\n",                                                        
+      43      "- [x] Same stopping rule as the replication (at most 50 ep
+          ochs, early stopping on val MAE)? Which val MAE: at the last pl
+          y, or averaged over all plies?\n",
+      44      "    - We will use the same stopping rule as the replicatio
+          n.\n",
+      45      "    - Full run of 2a (2026-12-09): the maximum was raised
+          from 50 to 65 epochs after epoch 50, because validation was sti
+          ll improving; early stopping unchanged. It stopped by early sto
+          pping after 57 epochs (5.4). The replication (clock) stopped by
+           early stopping after 43 epochs, so a maximum of 65 would not h
+          ave changed it.\n",
+     ...
+      100      "import model_rep\n",
+      101      "import train_twist\n",
+      102      "import train_rep\n",
+      103 +    "import eval_rep\n",                                      
+      104      "\n",
+      105      "keras.backend.backend()   # should print 'tensorflow'"
+      106     ]
+     ...
+      2401    },
+      2402    {
+      2403     "cell_type": "markdown",
+      2399 -   "id": "7b1779fc",                                         
+      2404     "metadata": {},
+      2405     "source": [
+      2402 -    "## 6 MAE against the ply number\n",                     
+      2403 -    "TODO, on the test games (reuse the code of `1_replicatio
+           -n.ipynb` Section 7.4):\n",                                   
+      2404 -    "- [ ] MAE at each ply t, over all games that are still r
+           -unning at t\n",                                              
+      2405 -    "- [ ] **Survivor bias:** the same curve on a fixed set o
+           -f games that last at least N plies (e.g. N = 80), so the curv
+           -e does not mix \"more moves seen\" with \"only long games lef
+           -t\"\n",                                                      
+      2406 -    "- [ ] Reference lines: mean baseline (345), the replicat
+           -ion's full-game MAE, the curve of the bidirectional replicati
+           -on model (not live, as an upper bound)\n",                   
+      2407 -    "- [ ] 2a vs. 2b in one plot (if 2b was trained)\n",     
+      2408 -    "- [ ] With vs. without clock\n",                        
+      2409 -    "- [ ] Optional: per time control (`Time` column: 60+0, 1
+           -80+0, 600+0, …)"                                             
+      2406 +    "## 6 Test\n",                                           
+      2407 +    "The full run's `best.keras` (epoch 56, Section 5.4) on t
+           +he same **120,000 test games** as the replication (`1_replica
+           +tion.ipynb` Section 7). The test set is used once, after the 
+           +definition of \"acceptable\" was fixed (Section 1).\n",      
+      2408 +    "\n",                                                    
+      2409 +    "- 6.1 Predictions after every ply, all test games\n",   
+      2410 +    "- 6.2 Mean baseline\n",                                 
+      2411 +    "- 6.3 Metrics, and the last ply against the replication 
+           +(bidirectional, with clock)\n",                              
+      2412 +    "- 6.4 MAE against the ply number\n",                    
+     … +247 lines (ctrl+o to expand)
+
+⏺ Bash(grep -n "def denormalize_ratings" -A10 src/load_data.py; python3 -
+      <<'EOF'
+      import json,ast…)
+  ⎿  132:def denormalize_ratings(y, norm):
+     133-    """Standardized ratings -> Elo points (the inverse of normaliz
+     e_ratings).
+     … +13 lines (ctrl+o to expand)
+  ⎿  Updated notebooks/2_twist.ipynb +2
+      2507     "outputs": [],
+      2508     "source": [
+      2509      "# 6.3 Metrics and the comparison with the replication at
+             the last ply\n",
+      2510 +    "import shutil\n",                                       
+      2511 +    "\n",                                                    
+      2512      "RESULTS_DIR = REPO_ROOT / \"results\" / \"twist_lstm_v1\
+            "\n",
+      2513      "RESULTS_DIR.mkdir(parents=True, exist_ok=True)\n",
+      2514      "\n",
+
+⏺ Now I'll run the notebook up to and including Section 7. That's about 7
+  minutes for the overfit test, plus the test predictions:
+
+  No result recorded for 1 call (ctrl+o to expand)
+  ⎿  $ source /opt/anaconda3/etc/profile.d/conda.sh 2>/dev/null || eval "$(conda shell.bash hook)"; conda activate /Users/Shared/DLiP/envs/rating_env && cd /Users/zyliu1010/Documents/GitHub/DLiP-Project1 && PYTHONPATH=/private/tmp/claude-501/s/330421600302/scratchpad/nbtools caffeinate -i python /privat…
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ I will run the notebook                                                       
+
+⏺ I've written the definition into Section 1 and built Section 6 (test) plus the
+  calculation for Section 7. I haven't run any of it; that's yours to do.
+
+  Before you run
+  - Reload 2_twist.ipynb from disk if it's open in Jupyter, otherwise the open
+    copy overwrites the new cells.
+  - Restart the kernel and run from the top. Section 6 needs eval_rep, which I
+    added to the imports cell, and variables from the earlier sections.
+  - Keep RETRAIN_TRIAL = False so nothing is retrained. The slowest step is the
+    5.1 overfit test, about 7 minutes.
+
+  Section 1 decision, now ticked
+  - The estimate after ply t is acceptable when MAE(t) ≤ 1.10 × MAE_final.
+  - MAE(t) is over the test games still running at ply t. MAE_final is the MAE
+    of those same games at their last ply (at most ply 100).
+  - The recommended ply is the first one from which this holds at every later
+    ply.
+  - As a check against survivor bias, the same rule is applied to the games with
+    at least 100 plies.
+
+  Change this wording now if it isn't what you meant, before you see the
+  results.
+
+  What the new sections do
+
+  Section: 6.1
+  Does: Predicts every ply of all 120,000 test games with best.keras (epoch
+    56) in one pass, then checks lengths, true ratings and game IDs. Probably
+    a few minutes on the CPU.
+  Saves: FULL_RUN_DIR/test_predictions.npz, reloaded on later runs
+  ────────────────────────────────────────
+  Section: 6.2
+  Does: Mean baseline over all plies and at the last ply
+  Saves:
+  ────────────────────────────────────────
+  Section: 6.3
+  Does: Test MAE over all plies and at the last ply. Also the last ply against
+    the replication model with clock on the same games, with a paired 95%
+    bootstrap interval for the difference.
+  Saves: results/twist_lstm_v1/metrics.json, history.csv
+  ────────────────────────────────────────
+  Section: 6.4
+  Does: Table and two-panel plot of MAE by ply: all games still running, and
+    games with at least 100 plies. It shows the twist model, the replication
+    model on game prefixes (from replication 7.4), the 1.10 × final threshold
+    and the baseline.
+  Saves: results/twist_lstm_v1/figures/error_per_ply.png
+  ────────────────────────────────────────
+  Section: 7
+  Does: Applies the rule and prints the recommended ply per group, for the
+    twist model and the replication on prefixes
+  Saves:
+
+  What to check
+  - 6.1 should print a test MAE close to validation: about 221 over all plies
+    and about 204 at the last ply.
+  - If the 6.3 interval for "twist − replication" contains 0, report the two as
+    equivalent at the last ply, not as "better".
+
+  The "Result: TODO" line in Section 7 is for you to fill in, or send me the
+  printed output and I'll write it.
+
+✻ Churned for 9s · done 10:46 PM
+
+※ recap: You're finishing the twist notebook: the full run is done and the test (Section 6) and recommendation (Section 7) code is ready but not yet run. Next, reload the notebook from disk, run it top to bottom, and check that 6.1's test MAE is close to 221 and 204.
+
+❯ This is kind of interesting. Because we wonldn't know how many moves there    
+  will be per game, and for long games the average could be high so the         
+  absolute error could also tend to be high, and the MAE is low so the criteria 
+  is more strict                                                                
+
+⏺ Both effects you describe are real. I'd still keep the definition, as long as
+  nobody has looked at the test results yet.
+
+  1. The threshold moves with the ply. We can't know a game's final length live,
+  so at ply t the comparison group is "the games still running at t". MAE_final
+  is computed for exactly that group, so the threshold 1.10 × MAE_final changes
+  with t.
+  - If long games have a higher final error, the threshold rises at late plies.
+    If they have a lower one, it falls.
+  - That's deliberate: each game is compared with where that same game ends up.
+    A fixed threshold, say 1.10 × 204 for every t, would mix two things. The
+    curve could cross it just because the short games dropped out, not because
+    the model learned anything from more moves.
+  - The fixed group (games with at least 100 plies) is the check on this: same
+    games, one constant threshold.
+  - Using the future length is fine here. It only tells us which games to
+    evaluate together. The recommendation itself is a single ply number that
+    applies to any game still running.
+
+  2. A relative rule is stricter when the model is good. 10% of a final MAE of
+  about 204 is a margin of about 20 Elo. If the final MAE were 300, the margin
+  would be 30 Elo. So a better model gets a tighter target in Elo. That's
+  inherent to "within 10%".
+
+  An alternative that accounts for scale is to measure progress against the
+  baseline instead: "acceptable once the model has achieved 90% of its total
+  improvement over the mean baseline".
+
+  (baseline − MAE(t)) ≥ 0.9 × (baseline − MAE_final)
+
+  With a baseline around 345 and a final MAE around 204, that allows about 14
+  Elo above the final MAE. It answers "how much of the achievable gain do we
+  already have?" rather than "how close are we in percent?".
+
+  My recommendation
+  - Keep your rule as the main criterion. It's simple, easy to explain in the
+    report, and the moving threshold is the right like-for-like comparison.
+  - Optionally, report the baseline-gap version next to it as a secondary view,
+    but only if you decide that now.
+
+  One important question: have you already run Section 6 or looked at its 
+  output?
+  - If not: we can still adjust or add a secondary criterion legitimately. Tell
+    me which and I'll write it into Section 1 and the Section 7 code.
+  - If you have: keep the definition exactly as it is. Changing it after seeing
+    the curves would undo the reason for fixing it first. You can still discuss
+    your point (relative rules get stricter as the model improves) as a
+    limitation in Section 8.
+
+✻ Cooked for 19s · done 10:56 PM
+
+❯ Can we open a new section to draw the recommended move by the total move of   
+  the game?                                                                     
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ Bash(stat -f "%Sm" notebooks/2_twist.ipynb && python3 - <<'EOF'
+      import json, ast…)
+  ⎿  Dec  9 22:56:11 2026
+     ok, cells: 56
+  ⎿  Updated notebooks/2_twist.ipynb +68 -1
+      2958      "print(recommendation.to_string(index=False))"
+      2959     ]
+      2960    },
+      2961 +  {                                                          
+      2962 +   "cell_type": "markdown",                                  
+      2963 +   "metadata": {},                                           
+      2964 +   "source": [                                               
+      2965 +    "## 8 Recommended ply by game length\n",                 
+      2966 +    "Section 7 gives one ply for all games, because the final
+           + length is not known during a game. Here the same rule (Secti
+           +on 1) is applied **per group of game lengths**, to see how th
+           +e recommendation depends on how long the game turns out to be
+           +. This is descriptive only: it uses the final length, so it c
+           +annot be used live.\n",                                      
+      2967 +    "\n",                                                    
+      2968 +    "**Method:** test games in groups of 5 plies by their len
+           +gth (10–14, 15–19, …, 95–99 plies; the last group: ≥ 100 plie
+           +s, of which the model sees 100). Per group: MAE(t) at every p
+           +ly t up to the group's shortest length (all its games are sti
+           +ll running there), and MAE_final = the MAE of the same games 
+           +at their own last ply. Recommended ply = the first t from whi
+           +ch MAE(t) ≤ 1.10 × MAE_final at every later ply up to the gro
+           +up's shortest length; if that only holds at the end, the grou
+           +p's recommendation is its last ply. Shown in plies and as a s
+           +hare of the game (recommended ply / mean length of the group)
+           +.\n",                                                        
+      2969 +    "\n",                                                    
+      2970 +    "**Caveat:** short games are a different population (earl
+           +y resignations, games lost on time), not just shorter version
+           +s of long games; and the groups have 1,000–5,000 games each, 
+           +so the curves are noisier than in Section 6.4.\n",           
+      2971 +    "\n",                                                    
+      2972 +    "**Result:** TODO (after running the cell below)."       
+      2973 +   ]                                                         
+      2974 +  },                                                         
+      2975 +  {                                                          
+      2976 +   "cell_type": "code",                                      
+      2977 +   "metadata": {},                                           
+      2978 +   "execution_count": null,                                  
+      2979 +   "outputs": [],                                            
+      2980 +   "source": [                                               
+      2981 +    "# 8 Recommended ply by game length: the rule of Section 
+           +1 per group of lengths (descriptive, not live)\n",           
+      2982 +    "BIN = 5\n",                                             
+      2983 +    "groups = [(lo, lo + BIN - 1) for lo in range(10, T, BIN)
+           +] + [(T, None)]   # (shortest, longest) length; None = open\n
+           +",                                                           
+      2984 +    "\n",                                                    
+      2985 +    "rows = []\n",                                           
+      2986 +    "for lo, hi in groups:\n",                               
+      2987 +    "    sel = (lengths >= lo) & (lengths <= hi) if hi else l
+           +engths >= lo\n",                                             
+      2988 +    "    mae = abs_err[sel, :lo].mean(axis=0)            # pl
+           +ies 1..lo: every game of the group is still running\n",      
+      2989 +    "    final = last_err[sel].mean()                    # th
+           +e same games at their own last ply\n",                       
+      2990 +    "    t = acceptable_from(mae, np.full(lo, final))    # Se
+           +ction 7; None: only at the end\n",                           
+      2991 +    "    mean_len = lengths[sel].mean()\n",                  
+      2992 +    "    rows.append({\"length\": f\"{lo}–{hi}\" if hi else f
+           +\"≥ {lo}\", \"games\": int(sel.sum()),\n",                   
+      2993 +    "                 \"mean length\": round(float(mean_len),
+           + 1), \"final MAE\": round(float(final), 1),\n",              
+      2994 +    "                 \"acceptable from ply\": t if t else lo
+           +, \"only at the end\": t is None,\n",                        
+      2995 +    "                 \"share of game (%)\": round(100 * (t i
+           +f t else lo) / mean_len)})\n",                               
+      2996 +    "by_length = pd.DataFrame(rows)\n",                      
+      2997 +    "print(by_length.to_string(index=False))\n",             
+     … +40 lines (ctrl+o to expand)
+
+⏺ I've added a new Section 8, "Recommended ply by game length", after the
+  Section 7 recommendation. The old "Differences and open questions" section is
+  now Section 9. I haven't run it.
+
+  What it does
+  - Groups by length: splits the test games into groups of 5 plies by their
+    final length (10–14, 15–19, …, 95–99), plus one group for games of 100 plies
+    or more.
+  - Same rule within each group:
+    - MAE(t) is computed at every ply up to the group's shortest length, where
+      all its games are still running.
+    - MAE_final is the MAE of the same games at their own last ply.
+    - The recommended ply is the first one from which MAE(t) ≤ 1.10 × MAE_final
+      holds at every later ply.
+    - If it only holds at the very end, the group's last ply is used and marked
+      as such.
+  - Table: one row per group, with the number of games, mean length, final MAE,
+    recommended ply, and that ply as a % of the game.
+  - Plot, saved as results/twist_lstm_v1/figures/recommended_ply_by_length.png:
+    - Left: recommended ply against game length. A dotted diagonal marks "only
+      at the end of the game", and a dashed line marks Section 7's single
+      recommendation for all games.
+    - Right: the same as a share of the game.
+
+  Caveats, also written in the notebook
+  - Not usable live. It needs the final length, which isn't known during a game.
+    It shows how the single recommendation of Section 7 plays out for short and
+    long games.
+  - Short games are a different population. Many are early resignations or games
+    lost on time, not shorter versions of long games.
+  - Noisier than Section 6.4, because each group has about 1,000–5,000 games.
+
+  It uses abs_err, last_err and lengths from 6.1 and acceptable_from and
+  recommendation from Section 7, so run it after those. The notebook file was
+  saved at 22:56, just before my edit. If you have it open in Jupyter, reload it
+  from disk before running so these cells aren't overwritten.
+
+✻ Cogitated for 48s · done 10:57 PM
+
+※ recap: The twist model trained to epoch 56, and `2_twist.ipynb` now has the test (Section 6), recommendation (Section 7) and a new recommended-ply-by-game-length section (Section 8), none of them run yet. Next, reload the notebook from disk and run it top to bottom.
+
+❯ Can we also make plots to put original, replication, and twist together?      
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ Bash(python3 - <<'EOF'
+      import json, ast…)
+  ⎿  inserted at 51 cells: 58
+  ⎿  Updated notebooks/2_twist.ipynb +90 -2
+      2629      "- 6.2 Mean baseline\n",
+      2630      "- 6.3 Metrics, and the last ply against the replication
+            (bidirectional, with clock)\n",
+      2631      "- 6.4 MAE against the ply number\n",
+      2632 +    "- 6.5 Original, replication and twist together\n",      
+      2633      "\n",
+      2634      "Not done: 2a vs. 2b (2b was not trained, Section 4.2), w
+            ith vs. without clock (clock model only, Section 1), per time
+             control (optional)."
+      2635     ]
+     ...
+      2883      "fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), sharey
+            =True)\n",
+      2884      "for ax, key in zip(axes, [\"all\", \"long\"]):\n",
+      2885      "    c = curves[key]\n",
+      2885 -    "    ax.plot(plies, c[\"mae\"], color=\"#257de0\", lw=2, 
+           -label=\"2a unidirectional LSTM (one pass)\")\n",             
+      2886 -    "    ax.plot(plies, rep_curves[key], color=\"#f47230\", l
+           -w=2, ls=\"--\", label=\"replication, bidirectional (prefixes)
+           -\")\n",                                                      
+      2886 +    "    ax.plot(plies, c[\"mae\"], color=\"#f47230\", lw=2, 
+           +label=\"2a unidirectional LSTM (one pass)\")\n",             
+      2887 +    "    ax.plot(plies, rep_curves[key], color=\"#257de0\", l
+           +w=2, ls=\"--\", label=\"replication, bidirectional (prefixes)
+           +\")\n",                                                      
+      2888      "    ax.plot(plies, 1.10 * c[\"final\"], color=\"#555555\
+            ", lw=1, ls=\"-.\", label=\"1.10 × final MAE (Section 1)\")\n
+            ",
+      2889      "    ax.plot(plies, c[\"base\"], color=\"#8a8a8a\", lw=1.
+            2, ls=\":\")\n",
+      2890      "    ax.annotate(f\"mean baseline {c['base'][-1]:.0f}\",
+            (T, c[\"base\"][-1]), xytext=(0, 4), textcoords=\"offset poin
+            ts\",\n",
+     ...
+      2901      "plt.show()"
+      2902     ]
+      2903    },
+      2904 +  {                                                          
+      2905 +   "cell_type": "markdown",                                  
+      2906 +   "metadata": {},                                           
+      2907 +   "source": [                                               
+      2908 +    "### 6.5 Original, replication and twist together\n",    
+      2909 +    "All three models with clock on one figure:\n",          
+      2910 +    "- **Original:** RatingNet in the paper (Omori & Tadepall
+           +i 2025, Table 1), on their data (Lichess Apr 2021–Jul 2024): 
+           +only test MAE per time control is published, for the full gam
+           +e;\n",                                                       
+      2911 +    "- **Replication:** our RatingNet, bidirectional, with cl
+           +ock (`1_replication.ipynb` 7.3), full game;\n",              
+      2912 +    "- **Twist 2a:** the unidirectional LSTM at the last ply 
+           +(the whole game, at most 100 plies, as the others).\n",      
+      2913 +    "\n",                                                    
+      2914 +    "Figure 1: test MAE per time control (the paper's numbers
+           + from `results/replication_v1/comparison_paper_mae.csv`, the 
+           +replication's from its `metrics.json`; nothing typed in by ha
+           +nd). Figure 2: the error after each ply (6.4, all games still
+           + running) with the full-game MAE of the original and the repl
+           +ication as lines. The original was tested on other games, so 
+           +it is a reference, not a paired comparison."                 
+      2915 +   ]                                                         
+      2916 +  },                                                         
+      2917 +  {                                                          
+      2918 +   "cell_type": "code",                                      
+      2919 +   "metadata": {},                                           
+      2920 +   "execution_count": null,                                  
+      2921 +   "outputs": [],                                            
+      2922 +   "source": [                                               
+      2923 +    "# 6.5 Original (paper), replication and twist 2a: test M
+           +AE per time control, and per ply\n",                         
+     … +70 lines (ctrl+o to expand)
+
+⏺ I've added Section 6.5, "Original, replication and twist together", between
+  6.4 and the Section 7 recommendation. It isn't run yet.
+
+  "Original" here means RatingNet as published by Omori & Tadepalli (2025). The
+  paper only publishes test MAE per time control for the full game, with no
+  error-per-ply curve. So the original can appear as bars and as one reference
+  line, but not as a curve.
+
+  Figure 1: test MAE per time control
+  (comparison_original_replication_twist.png)
+  - Grouped bars for All, UltraBullet, Bullet, Blitz, Rapid and Classical:
+    original (light blue), replication (blue), twist at the last ply (orange),
+    each labelled with its value.
+  - The paper's numbers are read from
+    results/replication_v1/comparison_paper_mae.csv, and the replication's from
+    its metrics.json. Nothing is typed in by hand.
+  - The table is also saved as
+    results/twist_lstm_v1/comparison_original_replication_twist.csv.
+  - The twist model's MAE per time control is added to
+    results/twist_lstm_v1/metrics.json.
+
+  Figure 2: error after each ply (error_per_ply_original_replication_twist.png)
+  - Curves: the twist model live after each ply (orange), and the replication
+    model on the first t plies (blue, dashed).
+  - Horizontal dotted lines: the original's full-game MAE (182), the
+    replication's full-game MAE (208.8), and the mean baseline.
+  - This shows how fast each model approaches where it ends up, and how far both
+    are from the paper's number.
+
+  Other changes
+  - I swapped the colours in 6.4 to match: twist is now orange and replication
+    blue in every plot.
+  - The Section 6 overview lists 6.5.
+
+  Caveat, also in the notebook: the original was tested on the paper's own games
+  (Lichess 2021–2024), so it's a reference point, not a paired comparison. Only
+  replication against twist is paired on the same 120,000 games, with the
+  bootstrap interval in 6.3.
+
+  The cell uses rep, metrics, last_err and curves from 6.3 and 6.4, so run it
+  after those. Reload the notebook from disk first if it's open.
+
+✻ Crunched for 52s · done 11:02 PM
+
+❯ The paper also included MSE, right? Do we also need those                     
+
+⏺ The paper reports MSE as well (Table 2), and the replication notebook compares
+  both. Adding MSE costs nothing extra, since it comes from the same
+  predictions, so I'll add it:
+  - 6.3 and 6.5 should report MSE too, so the twist model can sit next to the
+    original and the replication on both of the paper's metrics.
+  - The per-ply curves and the recommendation rule stay on MAE. The definition
+    was fixed on MAE, and MAE is what the model was trained and selected on. MSE
+    also weights a few large errors heavily, which would make the ply curves
+    noisier.
+
+⏺ Bash(python3 - <<'EOF'
+      import json, ast…)
+  ⎿  ok
+  ⎿  Updated notebooks/2_twist.ipynb +69 -39
+      2728      "# 6.2 Mean baseline: the training mean for every player
+            of every test game\n",
+      2729      "mean_train = np.concatenate([games.loc[train_ids_all, \"
+            WhiteElo\"], games.loc[train_ids_all, \"BlackElo\"]]).mean()\
+            n",
+      2730      "base_game = np.abs(true - mean_train).mean(axis=1)
+                        # (N,): White and Black together\n",
+      2731 +    "base_game_sq = ((true - mean_train) ** 2).mean(axis=1)  
+           +            # squared errors, for the MSE (6.3)\n",          
+      2732      "base_all = (base_game * lengths).sum() / lengths.sum()
+                        # every real ply once\n",
+      2733      "base_last = base_game.mean()
+                        # every game once\n",
+      2734      "print(f\"mean rating of the training games: {mean_train:
+            .1f} Elo\")\n",
+      2735      "print(f\"mean baseline on the test games: all plies {bas
+            e_all:.1f}, last ply {base_last:.1f} Elo \"\n",
+      2735 -    "      f\"(replication 7.2: 344.1)\")"                   
+      2736 +    "      f\"(replication 7.2: 344.1); MSE {base_game_sq.mea
+           +n():,.0f} (replication 7.2: 179,181)\")"                     
+      2737     ]
+      2738    },
+      2739    {
+     ...
+      2742     "metadata": {},
+      2743     "source": [
+      2744      "### 6.3 Metrics\n",
+      2744 -    "Test MAE over all plies and at the last ply, and the las
+           -t ply against the replication model with clock (its test pred
+           -ictions of `1_replication.ipynb` 7.1, the same 120,000 games)
+           -. Both see the whole game (at most 100 plies) at the last ply
+           -, so this is a fair comparison of the two models. The differe
+           -nce is paired (same games): a bootstrap over games gives its 
+           -95 % interval. Saved to `results/twist_lstm_v1/metrics.json`,
+           - with the training history."                                 
+      2745 +    "Test MAE and MSE (the paper reports both, Tables 1 and 2
+           +) over all plies and at the last ply, and the last ply agains
+           +t the replication model with clock (its test predictions of `
+           +1_replication.ipynb` 7.1, the same 120,000 games). Both see t
+           +he whole game (at most 100 plies) at the last ply, so this is
+           + a fair comparison of the two models. The difference is paire
+           +d (same games): a bootstrap over games gives its 95 % interva
+           +l (MAE and MSE). The model is trained and selected on MAE, an
+           +d the rule of Section 1 uses MAE; MSE is reported for the com
+           +parison with the paper. Saved to `results/twist_lstm_v1/metri
+           +cs.json`, with the training history."                        
+      2746     ]
+      2747    },
+      2748    {
+     ...
+      2776      "rep = rep[rep[\"clock\"]].set_index(\"game_id\").loc[gam
+            e_ids]\n",
+      2777      "assert np.allclose(rep[[\"white_true\", \"black_true\"]]
+            .to_numpy(), true, atol=0.01)\n",
+      2778      "rep_err = (((rep[\"white_pred\"] - rep[\"white_true\"]).
+            abs() + (rep[\"black_pred\"] - rep[\"black_true\"]).abs()) /
+            2).to_numpy()\n",
+      2779 +    "rep_sq = (((rep[\"white_pred\"] - rep[\"white_true\"]) *
+           +* 2 + (rep[\"black_pred\"] - rep[\"black_true\"]) ** 2) / 2).
+           +to_numpy()\n",                                               
+      2780 +    "\n",                                                    
+      2781 +    "# Squared errors of the twist model, White and Black tog
+           +ether (as the replication's MSE): per ply and at the last ply
+           +\n",                                                         
+      2782 +    "sq_err = np.where(mask, ((pred - true[:, None, :]) ** 2)
+           +.mean(axis=-1), np.nan)   # (N, T)\n",                       
+      2783 +    "last_sq = sq_err[np.arange(len(lengths)), lengths - 1]\n
+           +",                                                           
+      2784      "\n",
+      2785      "# 2. Paired difference per game (twist - replication; <
+            0: twist better), bootstrap over games\n",
+      2786      "diff = last_err - rep_err\n",
+      2787 +    "diff_sq = last_sq - rep_sq\n",                          
+      2788      "rng = np.random.default_rng(CONFIG[\"seed\"])\n",
+      2782 -    "boot = np.array([diff[rng.integers(0, len(diff), len(dif
+           -f))].mean() for _ in range(2000)])\n",                       
+      2783 -    "ci = np.percentile(boot, [2.5, 97.5])\n",               
+      2789 +    "boot, boot_sq = [], []\n",                              
+      2790 +    "for _ in range(2000):\n",                               
+      2791 +    "    k = rng.integers(0, len(diff), len(diff))       # th
+           +e same resampled games for MAE and MSE\n",                   
+      2792 +    "    boot.append(diff[k].mean())\n",                     
+     … +130 lines (ctrl+o to expand)
+
+⏺ MSE is now added everywhere it compares with the paper. Nothing has been run
+  yet.
+
+  - 6.2, mean baseline: MSE added, so you can compare it with the replication's
+    179,181.
+  - 6.3, metrics:
+    - The table now shows MAE and MSE, each over all plies and at the last ply,
+      for the twist model, the replication model and the baseline.
+    - The paired bootstrap now also gives a 95% interval for the MSE difference
+      (twist − replication). It resamples the same games as the MAE interval.
+    - metrics.json holds both.
+  - 6.5, the comparison with the original:
+    - Figure 1 has two panels: MAE on top, MSE below, with original, replication
+      and twist per time control.
+    - The paper's MSE is read from
+      results/replication_v1/comparison_paper_mse.csv.
+    - There are two CSV tables now,
+      comparison_original_replication_twist_mae.csv and _mse.csv.
+  - Unchanged: the error-per-ply plots (6.4, 6.5 Figure 2), Section 7's
+    recommendation and Section 8 stay on MAE only. That's what the rule in
+    Section 1 uses and what the model was trained and selected on.
+
+  The MSE is computed like the replication's: squared errors of White and Black
+  averaged per game, then averaged over games. So all three numbers mean the
+  same thing. One thing to expect: MSE punishes large errors heavily. If the
+  twist model has a few big misses, it can look worse on MSE than on MAE, even
+  with a better last-ply MAE. If that happens, mention it in the discussion.
+
+✻ Cogitated for 48s · done 11:06 PM
+
+※ recap: The twist model finished training (best validation MAE 221.4, 204.1 at the last ply), and the twist notebook now has test, recommendation, by-length and comparison sections with MSE added. Next, reload `2_twist.ipynb` from disk and run it top to bottom.
