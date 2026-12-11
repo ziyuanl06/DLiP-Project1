@@ -14,7 +14,7 @@ TF32 (a faster, less exact float format on recent NVIDIA GPUs) is switched off f
 so differences come from the model and not from rounding. Training keeps TensorFlow's default.
 
 A config with "twist_name" (notebooks/2_twist.ipynb, Section 4.1.2) checks the twist model instead:
-543,554 parameters, output (B, T, 2) compared at the real plies only, and causality (a game cut
+543,554 parameters (2a; 2b, "sequence_model": "transformer": 568,066), output (B, T, 2) compared at the real plies only, and causality (a game cut
 after ply k gives the same predictions up to k):
     python scripts/gpu_check.py --config notebooks/config/twist_twist_lstm_v1.json \
                                 --data-dir ~/data/compact_games
@@ -81,8 +81,15 @@ def main():
 
     # Replication or twist model (2_twist.ipynb): expected parameters, output shape, L2 penalties
     twist = "twist_name" in cfg
-    n_params, out_shape, n_penalties = (543_554, (B, T, 2), 29) if twist else (759_618, (B, 2), 38)
-    print("model:", "twist (per ply)" if twist else "replication")
+    transformer = twist and cfg["model"].get("sequence_model") == "transformer"
+    if transformer:      # 2b, d_model 64, 3 blocks, 4 heads, ff_dim 256 (2_twist.ipynb 4.2.1)
+        n_params, out_shape, n_penalties = (568_066, (B, T, 2), 73)
+    elif twist:          # 2a, unidirectional LSTM
+        n_params, out_shape, n_penalties = (543_554, (B, T, 2), 29)
+    else:
+        n_params, out_shape, n_penalties = (759_618, (B, 2), 38)
+    print("model:", "twist 2b, causal Transformer (per ply)" if transformer
+          else "twist 2a, LSTM (per ply)" if twist else "replication")
     real = np.arange(T)[None, :] < x["lengths"][:, None]               # (B, T) True = real ply
 
     def diff(a, b):
