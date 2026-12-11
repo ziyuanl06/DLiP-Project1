@@ -67,6 +67,7 @@
   },
   "output": {
     "runs_dir": "/Users/Shared/DLiP/runs",
-    "results_dir": "/Users/zyliu1010/Documents/GitHub/DLiP-Project1/results/twist_transformer_v1"
+    "results_dir": "/Users/zyliu1010/Documents/GitHub/DLiP-Project1/results/twist_transformer_v1",
+    "run_dir": "/Users/Shared/DLiP/runs/twist_transformer_v1_2026-12-11_12-03-09"
   }
 }

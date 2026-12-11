@@ -74,14 +74,16 @@ def last_ply_elo_abs_error(y_true, y_pred, rating_std):
     """Error in Elo at each game's last real ply (lengths - 1) -> (B,).
 
     The same number as the replication's mae_elo, so the two models can be compared there.
-    lengths = sum of the mask; a game has at least one real ply.
+    A game has at least one real ply.
+
+    The last real ply is where the mask goes from 1 to 0: last[t] = mask[t] - mask[t + 1]
+    (mask[T] = 0). Picking it with a 0/1 vector instead of an index (take_along_axis) gives the
+    same number and compiles with XLA, which Keras uses for 2b on a GPU (2b full run, 2026-12-11).
     """
-    ratings, mask = _split(y_true)
-    idx = ops.cast(ops.sum(mask, axis=1), "int32") - 1              # (B,)
-    idx = ops.reshape(idx, (-1, 1, 1))                               # (B, 1, 1)
-    pred = ops.squeeze(ops.take_along_axis(y_pred, idx, axis=1), 1)  # (B, 2)
-    true = ops.squeeze(ops.take_along_axis(ratings, idx, axis=1), 1) # (B, 2)
-    return rating_std * ops.mean(ops.abs(true - pred), axis=-1)
+    _, mask = _split(y_true)
+    next_mask = ops.concatenate([mask[:, 1:], ops.zeros_like(mask[:, :1])], axis=1)
+    last = mask - next_mask                                              # (B, T), 1 at lengths - 1
+    return ops.sum(ply_elo_abs_error(y_true, y_pred, rating_std) * last, axis=1)
 
 
 # --- Loss and metrics -----------------------------------------------------------------------
@@ -178,6 +180,9 @@ def compile_model(model, cfg):
     # Optimizer exactly as in train_rep.compile_model: Adam, PyTorch's epsilon 1e-8, no
     # weight_decay (the L2 penalty is on the layers, model_rep.l2_regularizer)
     optimizer = keras.optimizers.Adam(learning_rate=cfg["training"]["learning_rate"], epsilon=1e-8)
+    # jit_compile: Keras's default ("auto") uses XLA on a GPU when every layer supports it:
+    # for 2b (Transformer, ≈ 8x faster per step on the H200), not for 2a (LSTM). XLA does not
+    # change the model's math.
     model.compile(optimizer=optimizer,
                   loss=LOSSES[cfg["training"]["loss"]](rating_std),
                   metrics=[METRICS[n](rating_std) for n in names])
