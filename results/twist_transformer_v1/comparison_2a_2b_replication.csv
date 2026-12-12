@@ -1,0 +1,5 @@
+,MAE all plies,MAE last ply,MSE all plies,MSE last ply
+2a unidirectional LSTM,221.5,204.3,81405.9,69281.2
+2b causal Transformer,226.6,208.6,85064.1,72203.6
+"replication (bidirectional, clock)",,208.8,,72153.4
+mean baseline,345.2,344.1,180899.1,179180.6

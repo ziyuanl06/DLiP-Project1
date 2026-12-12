@@ -7,21 +7,7 @@
     "mae_all_plies": 221.47918701171875,
     "mae_last_ply": 204.31381225585938,
     "mse_all_plies": 81405.9453125,
-    "mse_last_ply": 69281.1484375,
-    "mae_last_ply_by_time_category": {
-      "ultrabullet": 212.21791076660156,
-      "bullet": 214.10882568359375,
-      "blitz": 205.7987823486328,
-      "rapid": 197.7681884765625,
-      "classical": 167.03631591796875
-    },
-    "mse_last_ply_by_time_category": {
-      "ultrabullet": 72127.3046875,
-      "bullet": 74759.9609375,
-      "blitz": 70615.828125,
-      "rapid": 65030.515625,
-      "classical": 46674.31640625
-    }
+    "mse_last_ply": 69281.1484375
   },
   "baseline": {
     "mean_train": 1604.9210098379629,
