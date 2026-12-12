@@ -20,4 +20,5 @@ dependencies:
       - tensorflow==2.18.*   # installs TensorBoard too
       - keras==3.8.0         # newer Keras (3.16) drops the padding mask between stacked Bidirectional LSTMs
       - openai==3.66.0       # task 3 (3_llm_comparison.ipynb): OpenAI API; key from OPENAI_API_KEY, never in the repo
+      - tiktoken==0.14.0     # task 3: count tokens per prompt (text vs. tensor input, few-shot) before calling the API
       # No tensorflow-metal: with it installed, LSTM masking gives wrong results (tested 2026-12-05)
